@@ -119,3 +119,7 @@ table.bt tfoot td{position:sticky;bottom:0;background:var(--surface-1);border-to
 .rng{display:inline-flex;gap:4px;align-items:center}
 .rng input{width:64px;font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--surface-1);color:var(--text-primary)}
 @media (max-width:640px){ .tabs button{flex:1;padding:8px 6px} }
+.inshort{background:var(--hover);border-radius:8px;padding:10px 14px;margin:4px 0 10px}
+ul.plain{margin:6px 0 6px;padding-left:20px;line-height:1.65}
+ul.plain li{margin:3px 0}
+details.more summary{cursor:pointer;color:var(--accent);font-weight:600;margin:6px 0}

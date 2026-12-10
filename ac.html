@@ -64,7 +64,10 @@ function render(Dd){
     history.replaceState(null,'', location.search + (k==='f20' ? '#f20' : '')); };
   tb.forEach(b=>b.onclick=()=>show(b.dataset.tab));
   show(location.hash==='#f20' ? 'f20' : 'demo');
-  document.getElementById('analysis').innerHTML = `<h3>${t('analysis_h')}</h3>` + analysisHTML(Dd, m);
+  document.getElementById('analysis').innerHTML = `<h3>${t('analysis_h')}</h3>
+    <div class="inshort"><b>${LANG==='bn'?'সংক্ষেপে':'In short'}</b>${plainHTML(Dd, m)}
+    <div class="muted small">${LANG==='bn'?'সব অনুমান বুথের ফলাফল ও নাম থেকে অনুমিত জনবিন্যাস মিলিয়ে; ছোট পরিবর্তন উল্লেখ করা হয়নি।':'All estimates combine booth results with name-inferred demography; small changes are left out.'}</div></div>
+    <details class="more"><summary>${LANG==='bn'?'বিস্তারিত সংখ্যা ও বিশ্লেষণ':'Detailed figures and analysis'}</summary>${analysisHTML(Dd, m)}</details>`;
   const ch = charts(Dd);
   document.getElementById('charts').innerHTML =
     `<div class="card"><h3>${t('religion')}</h3>${ch.religion}</div>

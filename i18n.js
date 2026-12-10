@@ -233,3 +233,95 @@ function patternsHTML(S){
    <p class="note">${bn ? 'পদ্ধতি: বুথের ফল থেকে প্রায়-সম্পূর্ণ মুসলিম বুথের (≥৮৫%) বিজেপি-ভোট বাদ দিয়ে অ-মুসলিমদের সমর্থন, এবং প্রায়-সম্পূর্ণ অ-মুসলিম বুথের (≤৫%) ভোটধারা বাদ দিয়ে মুসলিমদের সমর্থন অনুমান করা হয়েছে (ইকোলজিক্যাল অনুমান)। এটি সম্পর্ক দেখায়, কারণ প্রমাণ করে না; নাম থেকে ধর্ম অনুমানের ভুল মিশ্র বুথে ফলাফলে কিছুটা প্রভাব ফেলতে পারে।'
      : 'Method: non-Muslim support is estimated by netting out the BJP vote of near-all-Muslim booths (≥85%) in the same constituency; Muslim support by netting out the pattern of near-all-non-Muslim booths (≤5%). This is ecological inference: it shows association, not cause, and errors in name-based religion inference can bias mixed booths somewhat.'}</p>`;
 }
+
+// ------------------------------------------------------------------ plain-language summary ("In short")
+function fracWord(p){
+  const bn = LANG === 'bn';
+  const W = [[5, 'very few', 'খুব কম'], [13, 'about one in ten', 'প্রায় দশজনে একজন'], [22, 'about one in five', 'প্রায় পাঁচজনে একজন'],
+    [29, 'about a quarter', 'প্রায় এক-চতুর্থাংশ'], [37, 'about a third', 'প্রায় এক-তৃতীয়াংশ'], [45, 'about two in five', 'প্রায় পাঁচজনে দুজন'],
+    [55, 'about half', 'প্রায় অর্ধেক'], [63, 'about three in five', 'প্রায় পাঁচজনে তিনজন'], [71, 'about two-thirds', 'প্রায় দুই-তৃতীয়াংশ'],
+    [78, 'about three-quarters', 'প্রায় তিন-চতুর্থাংশ'], [86, 'about four in five', 'প্রায় পাঁচজনে চারজন'], [94, 'about nine in ten', 'প্রায় দশজনে নয়জন'],
+    [101, 'almost all', 'প্রায় সবাই']];
+  const w = W.find(x => p < x[0]); return bn ? w[2] : w[1];
+}
+function sizeWord(d){   // size of a change in points
+  const a = Math.abs(d), bn = LANG === 'bn';
+  if (a >= 15) return bn ? 'অনেকটা' : 'sharply';
+  if (a >= 7) return bn ? 'স্পষ্টভাবে' : 'clearly';
+  return bn ? 'কিছুটা' : 'somewhat';
+}
+function plainHTML(Dd, m){
+  const bn = LANG === 'bn', P = t('party'), pl = Dd.plain;
+  // name the main 'Others' party from the 2026 Form 20 (e.g. BGPM in the hills)
+  let othName = null;
+  if (Dd.f20) {
+    const tot = {}; (Dd.booths || []).forEach(b => (b.v26 || []).forEach((v, i) => tot[i] = (tot[i] || 0) + v));
+    const oth = Dd.f20.cands.map((c, i) => [c, tot[i] || 0]).filter(([c]) => c[2] === 'OTH').sort((a, b) => b[1] - a[1]);
+    if (oth.length && oth[0][0][0].length <= 8 && !/\s/.test(oth[0][0][0])) othName = oth[0][0][0];
+  }
+  const pn = p => p === 'OTH' && othName ? othName : (P[p] || p);
+  const cap = x => x.replace(/^./, c => c.toUpperCase());
+  const ofWho = (f, who) => bn ? `${who} ${f}` : (/^almost all|^very few| in (ten|five)$/.test(f) ? `${cap(f)} ${who}` : `${cap(f)} of ${who}`);
+  const adj = d => { const a = Math.abs(d); return a >= 15 ? 'sharp' : a >= 7 ? 'clear' : 'modest'; };
+  const li = [];
+  // result
+  const w26 = m.el['2026'], w21 = m.el['2021'], w24 = m.el['2024'];
+  if (w26 && w21) {
+    if (w26.w === w21.w) li.push(bn ? `${pn(w26.w)} ২০২১-এর পর ২০২৬-এও আসনটি ধরে রেখেছে।` : `${pn(w26.w)} held the seat in 2026, as in 2021.`);
+    else if (w21.w === 'OTH') li.push(bn ? `২০২৬-এ ${pn(w26.w)} আসনটি একটি ছোট দল/নির্দলের কাছ থেকে ছিনিয়ে নিয়েছে।` : `In 2026 ${pn(w26.w)} took the seat from a smaller party or independent.`);
+    else li.push(bn ? `২০২৬-এ ${pn(w26.w)} আসনটি ${pn(w21.w)}-এর কাছ থেকে ছিনিয়ে নিয়েছে।` : `In 2026 ${pn(w26.w)} took the seat from ${pn(w21.w)}.`);
+    if (w24 && w24.w !== w26.w && w24.w !== w21.w) {}
+    else if (w24 && w24.w === w26.w && w26.w !== w21.w)
+      li[li.length - 1] += bn ? ` ২০২৪-এর লোকসভাতেই এখানে ${pn(w24.w)} এগিয়ে গিয়েছিল।` : ` The shift was already visible in 2024, when ${pn(w24.w)} led here in the Lok Sabha vote.`;
+  }
+  if (!pl) return `<ul class="plain">${li.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  // Hindu / non-Muslim voters and BJP
+  const h = pl.hindu;
+  if (h && h['2026'] != null) {
+    const who = pl.m < 5 ? (bn ? 'ভোটারদের' : 'voters') : (bn ? 'হিন্দু ও অন্যান্য অ-মুসলিম ভোটারদের' : 'Hindu and other non-Muslim voters');
+    let s = ofWho(fracWord(h['2026']), who) + (bn ? ' ২০২৬-এ বিজেপিকে ভোট দিয়েছেন' : ' backed BJP in 2026');
+    const a = h['2021'], b = h['2024'], c = h['2026'];
+    if (a != null && Math.abs(c - a) >= 3) {
+      const up = c > a;
+      let shape = '';
+      if (b != null) {
+        const s1 = b - a, s2 = c - b;
+        if (Math.abs(s1) >= 3 && Math.abs(s2) >= 3 && Math.sign(s1) === Math.sign(s2)) shape = bn ? (up ? ' — প্রতিটি নির্বাচনে ধারাবাহিকভাবে বেড়েছে' : ' — প্রতিটি নির্বাচনে কমেছে') : (up ? ', rising at each election' : ', falling at each election');
+        else if (Math.abs(s1) < 3) shape = bn ? ' — পরিবর্তনটা মূলত ২০২৪-এর পরে' : ', with the change coming mostly after 2024';
+        else if (Math.abs(s2) < 3) shape = bn ? ' — পরিবর্তনটা ২০২৪-এর মধ্যেই ঘটেছিল' : ', a change that had already happened by 2024';
+      }
+      s += bn ? `; ২০২১-এ যা ছিল ${fracWord(a)} — অর্থাৎ ${sizeWord(c - a)} ${up ? 'বেড়েছে' : 'কমেছে'}${shape}।`
+              : `, ${up ? 'up' : 'down'} from ${fracWord(a)} in 2021 — a ${adj(c - a)} ${up ? 'rise' : 'fall'}${shape}.`;
+    } else s += bn ? '।' : '.';
+    li.push(s);
+  }
+  // Muslim voters
+  const mu = pl.muslim;
+  if (mu && mu.v['2026'] != null) {
+    const X = pn(mu.X), c = mu.v['2026'], b = mu.v['2024'];
+    let s = ofWho(fracWord(c), bn ? 'মুসলিম ভোটারদের' : 'Muslim voters') + (bn ? ` ${X}-কে ভোট দিয়েছেন` : ` backed ${X}`);
+    if (c >= 75) s += bn ? ' — তাঁরা মূলত একজোট' : ' — a largely united vote';
+    else if (c < 55) s += bn ? ' — ভোট বিভিন্ন দলে ভাগ হয়েছে' : ' — the vote was split between parties';
+    if (b != null && Math.abs(c - b) >= 3)
+      s += bn ? `; ২০২৪-এর তুলনায় ${X}-এর প্রতি সমর্থন ${sizeWord(c - b)} ${c > b ? 'বেড়েছে' : 'কমেছে'}` : `; support for ${X} ${c > b ? 'rose' : 'fell'} ${sizeWord(c - b)} since 2024`;
+    li.push(s + (bn ? '।' : '.'));
+  }
+  // classes
+  const GN = bn ? {'c:SC':'তফসিলি জাতি-প্রধান', 'c:ST':'আদিবাসী (তফসিলি উপজাতি)-প্রধান', 'c:BRAHMIN':'ব্রাহ্মণ-প্রধান', 'c:GENERAL':'সাধারণ বর্ণ (কায়স্থ প্রভৃতি)-প্রধান', 'c:MAHISHYA':'মাহিষ্য-প্রধান', 'c:OBC':'ওবিসি-প্রধান',
+                  'l:HINDI':'হিন্দিভাষী-প্রধান', 'l:URDU':'উর্দুভাষী-প্রধান', 'l:NEPALI':'নেপালিভাষী-প্রধান', 'l:SANTALI':'সাঁওতালিভাষী-প্রধান', 'l:KURUKH_SADRI':'কুড়ুখ/সাদরিভাষী-প্রধান',
+                  'a:18-29':'বেশি তরুণ ভোটারের', 'a:60+':'বেশি প্রবীণ (৬০+) ভোটারের', 'g:F':'বেশি মহিলা ভোটারের'}
+                : {'c:SC':'SC-dominated', 'c:ST':'tribal (ST)-dominated', 'c:BRAHMIN':'Brahmin-dominated', 'c:GENERAL':'upper-caste (Kayastha etc.)', 'c:MAHISHYA':'Mahishya-dominated', 'c:OBC':'OBC-dominated',
+                  'l:HINDI':'Hindi-speaking', 'l:URDU':'Urdu-speaking', 'l:NEPALI':'Nepali-speaking', 'l:SANTALI':'Santali-speaking', 'l:KURUKH_SADRI':'Kurukh/Sadri-speaking',
+                  'a:18-29':'younger', 'a:60+':'older (60+)', 'g:F':'more-female'};
+  const others = pl.sub ? (bn ? 'অন্য হিন্দু-প্রধান বুথের' : 'other Hindu-majority booths') : (bn ? 'অন্য বুথের' : 'other booths');
+  for (const e of pl.classes || []) {
+    let s = bn ? `${GN[e.k]} বুথগুলি ${others} তুলনায় ${pn(e.p)}-এর দিকে ${e.dir > 0 ? 'বেশি' : 'কম'} ঝুঁকেছে`
+               : `${({'a:18-29':'Booths with more young voters', 'a:60+':'Booths with more voters over 60', 'g:F':'Booths with more women voters'})[e.k] || cap(GN[e.k]) + ' booths'} leaned ${e.dir > 0 ? 'more' : 'less'} towards ${pn(e.p)} than ${others}`;
+    if (e.chg != null) s += bn ? `; ২০২৪-এর পর এই বুথগুলিতে ${pn(e.p)} অন্যত্রের চেয়ে ${e.chg > 0 ? 'বেশি জমি পেয়েছে' : 'বেশি জমি হারিয়েছে'}`
+                               : `; since 2024 ${pn(e.p)} has ${e.chg > 0 ? 'gained more' : 'lost more ground'} in these booths than elsewhere`;
+    li.push(s + (bn ? '।' : '.'));
+  }
+  if (!(pl.classes || []).length && Dd.facts && Dd.facts.nbase)
+    li.push(bn ? 'জাতি, ভাষা, বয়স বা লিঙ্গ অনুযায়ী ভোটে বড় কোনও পার্থক্য দেখা যায়নি।' : 'No large differences by caste, language, age or gender.');
+  return `<ul class="plain">${li.map(x => `<li>${x}</li>`).join('')}</ul>`;
+}
