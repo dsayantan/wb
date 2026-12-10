@@ -1,0 +1,235 @@
+// Language: Bangla (default) / English.  Stored in localStorage('lang').
+(function(){ const q = new URLSearchParams(location.search).get('lang'); if (q === 'en' || q === 'bn') localStorage.setItem('lang', q); })();
+const LANG = (localStorage.getItem('lang') || 'bn') === 'en' ? 'en' : 'bn';
+document.documentElement.lang = LANG;
+function setLang(l){ localStorage.setItem('lang', l); location.reload(); }
+
+const BN_DIG = '০১২৩৪৫৬৭৮৯';
+function D(s){ return LANG === 'bn' ? String(s).replace(/[0-9]/g, d => BN_DIG[d]) : String(s); }
+
+const T = {
+ en: {
+  site_title: 'West Bengal · SIR Final Roll 2026', site_sub: 'Booth-wise demography and voting of 294 assembly constituencies',
+  shade_by: 'Shade map by', district: 'District', all_districts: 'All districts', find_ac: 'Find AC', find_ph: 'name or number',
+  select_ac: 'Select a constituency', select_help: 'Tap or click a constituency on the map to see its religion and caste breakdown here. Double-click (or use the button) to open the booth-level page.',
+  wb_total: 'West Bengal total', voters: 'voters', voters_cap: 'Voters', booths: 'booths', district_sfx: 'district',
+  religion: 'Religion (inferred)', caste: 'Caste group (inferred)', caste_all: 'Caste group (inferred, % of all voters)',
+  gender: 'Gender', age: 'Age bracket', mt: 'Mother tongue (inferred)', top20: 'Top 20 surnames in the constituency',
+  muslim: 'Muslim', hindu_oth: 'Hindu & others', male: 'Male', female: 'Female', third: 'Third gender',
+  open_booth: 'Open booth-level page →', back_map: '← Map', no_data: 'no data', no_roll: 'No roll data.',
+  margin: 'margin', ae26: 'Assembly 2026', ls24: 'Lok Sabha 2024', ae21: 'Assembly 2021',
+  ae26w: 'Assembly 2026 winner', ls24l: 'Lok Sabha 2024 – segment lead', ae21w: 'Assembly 2021 winner',
+  seg_lead: 'segment lead', pc_won: 'PC won by', pc: 'PC',
+  map_note: 'Map: assembly constituency boundaries (2008 delimitation). Winner = largest party group by votes. 2024 was a Lok Sabha election: the AC shows which party led in that assembly segment; the parliamentary seat (PC) winner is shown alongside.',
+  method_note: '<b>Method note.</b> The electoral roll has no religion, caste or language field. Religion is inferred from voter + relative names by a token classifier bootstrapped from distinctive names (statewide 27.1% Muslim; per-AC correlation with Census 2011 r = 0.99). Caste group and mother tongue are inferred from the surname using a hand-built lexicon; common cross-caste surnames (Das, Mondal, Roy, Sarkar, Biswas…) stay “Unclassified”. Treat all of these as estimates. Source roll: OCR copy of ECI PDFs; about 10% of records have some OCR error.',
+  booths_h: 'Booths', filter_ph: 'Filter by booth no., name or surname', show_counts: 'show counts instead of %', csv: 'Download CSV',
+  of: 'of', table_note: 'Click a column header to sort (click again to reverse). Percentages: gender among voters with a readable gender; age among voters with a valid age (18–115); religion, caste and language among all voters of the booth. Religion, caste group and mother tongue are <b>inferred from names</b>. “2026 lead” is the booth\'s leading party in the 2026 assembly Form 20, matched by booth (part) number. Booth names are in English as published.',
+  col_booth: 'Booth', col_name: 'Booth name', col_voters: 'Voters', col_top: 'Top 10 surnames', col_lead: '2026 lead', col_margin: 'Lead margin %',
+  analysis_h: 'How different sections voted', women: 'women', loading: 'Loading…', no_ac: 'No data for AC',
+  modes: {win26:'Winner – Assembly 2026', win24:'Lead – Lok Sabha 2024 (segment)', win24pc:'Winner – Lok Sabha 2024 (PC)', win21:'Winner – Assembly 2021',
+   mus:'Muslim %', 'c:BRAHMIN':'Brahmin %', 'c:GENERAL':'General (non-Brahmin) %', 'c:MAHISHYA':'Mahishya %', 'c:OBC':'OBC %', 'c:SC':'SC %', 'c:ST':'ST %', 'c:UNCL':'Unclassified %',
+   'l:HINDI':'Hindi-speaking %', 'l:URDU':'Urdu-speaking %', 'l:NEPALI':'Nepali-speaking %', 'l:SANTALI':'Santali-speaking %', 'g:F':'Female %', 'a:60+':'Age 60+ %', 'a:18-29':'Age 18–29 %', n:'Voters (count)'},
+  party: {TMC:'TMC', BJP:'BJP', LEFT:'Left', INC:'INC', ISF:'ISF', OTH:'Others'},
+  caste_lbl: {MUSLIM:'Muslim', BRAHMIN:'Brahmin', GENERAL:'General (Kayastha etc.)', MAHISHYA:'Mahishya', OBC:'OBC', SC:'SC', ST:'ST', UNCL:'Unclassified'},
+  lang_lbl: {BENGALI:'Bengali', HINDI:'Hindi', URDU:'Urdu', NEPALI:'Nepali', SANTALI:'Santali', KURUKH_SADRI:'Kurukh/Sadri'},
+  src: {'Form20':'Form 20', 'Wikipedia':'Wikipedia', 'Wikipedia (segment lead only)':'Wikipedia, lead only'},
+ },
+ bn: {
+  site_title: 'পশ্চিমবঙ্গ · এসআইআর চূড়ান্ত ভোটার তালিকা ২০২৬', site_sub: '২৯৪টি বিধানসভা কেন্দ্রের বুথভিত্তিক জনবিন্যাস ও ভোট',
+  shade_by: 'মানচিত্রে রং', district: 'জেলা', all_districts: 'সব জেলা', find_ac: 'কেন্দ্র খুঁজুন', find_ph: 'নাম বা নম্বর',
+  select_ac: 'একটি কেন্দ্র বেছে নিন', select_help: 'মানচিত্রে কোনও কেন্দ্রে ট্যাপ বা ক্লিক করুন — এখানে তার ধর্ম ও জাতিভিত্তিক বিন্যাস দেখা যাবে। বুথভিত্তিক পাতা খুলতে ডাবল-ক্লিক করুন বা বোতাম ব্যবহার করুন।',
+  wb_total: 'পশ্চিমবঙ্গ মোট', voters: 'ভোটার', voters_cap: 'ভোটার', booths: 'বুথ', district_sfx: 'জেলা',
+  religion: 'ধর্ম (অনুমিত)', caste: 'জাতিগোষ্ঠী (অনুমিত)', caste_all: 'জাতিগোষ্ঠী (অনুমিত, মোট ভোটারের %)',
+  gender: 'লিঙ্গ', age: 'বয়সভিত্তিক', mt: 'মাতৃভাষা (অনুমিত)', top20: 'কেন্দ্রের সর্বাধিক প্রচলিত ২০টি পদবি',
+  muslim: 'মুসলিম', hindu_oth: 'হিন্দু ও অন্যান্য', male: 'পুরুষ', female: 'মহিলা', third: 'তৃতীয় লিঙ্গ',
+  open_booth: 'বুথভিত্তিক পাতা খুলুন →', back_map: '← মানচিত্র', no_data: 'তথ্য নেই', no_roll: 'ভোটার তালিকার তথ্য নেই।',
+  margin: 'ব্যবধান', ae26: 'বিধানসভা ২০২৬', ls24: 'লোকসভা ২০২৪', ae21: 'বিধানসভা ২০২১',
+  ae26w: 'বিধানসভা ২০২৬ – জয়ী', ls24l: 'লোকসভা ২০২৪ – অংশে এগিয়ে', ae21w: 'বিধানসভা ২০২১ – জয়ী',
+  seg_lead: 'অংশে এগিয়ে', pc_won: 'লোকসভা আসনে জয়ী', pc: 'লোকসভা',
+  map_note: 'মানচিত্র: বিধানসভা কেন্দ্রের সীমানা (২০০৮ সালের সীমানা পুনর্বিন্যাস)। জয়ী = সর্বাধিক ভোট পাওয়া দল। ২০২৪ ছিল লোকসভা নির্বাচন: এখানে বিধানসভা অংশে কোন দল এগিয়ে ছিল তা দেখানো হয়েছে, পাশাপাশি লোকসভা আসনের জয়ী দলও।',
+  method_note: '<b>পদ্ধতি।</b> ভোটার তালিকায় ধর্ম, জাতি বা ভাষার কোনও ঘর নেই। ভোটার ও আত্মীয়ের নাম থেকে একটি শব্দভিত্তিক মডেল দিয়ে ধর্ম অনুমান করা হয়েছে (রাজ্যে মুসলিম ২৭.১%; কেন্দ্রভিত্তিক হিসাবের সঙ্গে ২০১১ জনগণনার সহসম্পর্ক r = ০.৯৯)। পদবি থেকে জাতিগোষ্ঠী ও মাতৃভাষা অনুমান করা হয়েছে; একাধিক জাতিতে প্রচলিত পদবি (দাস, মণ্ডল, রায়, সরকার, বিশ্বাস…) “অশ্রেণীভুক্ত” রাখা হয়েছে। সব সংখ্যাই আনুমানিক। উৎস: নির্বাচন কমিশনের PDF-এর OCR প্রতিলিপি; প্রায় ১০% রেকর্ডে কিছু OCR ত্রুটি আছে।',
+  booths_h: 'বুথ', filter_ph: 'বুথ নম্বর, নাম বা পদবি দিয়ে খুঁজুন', show_counts: '% এর বদলে সংখ্যা দেখান', csv: 'CSV ডাউনলোড',
+  of: 'এর মধ্যে', table_note: 'সাজাতে কলামের শিরোনামে ক্লিক করুন (আবার ক্লিক করলে উল্টো ক্রম)। শতাংশ: লিঙ্গ — যাদের লিঙ্গ পড়া গেছে; বয়স — যাদের বৈধ বয়স (১৮–১১৫) আছে; ধর্ম, জাতি ও ভাষা — বুথের সব ভোটারের মধ্যে। ধর্ম, জাতিগোষ্ঠী ও মাতৃভাষা <b>নাম থেকে অনুমিত</b>। “২০২৬ এগিয়ে” = ২০২৬ বিধানসভার ফর্ম ২০ অনুযায়ী বুথে এগিয়ে থাকা দল (বুথ নম্বর মিলিয়ে)। বুথের নাম প্রকাশিত ইংরেজি রূপে।',
+  col_booth: 'বুথ', col_name: 'বুথের নাম', col_voters: 'ভোটার', col_top: 'শীর্ষ ১০ পদবি', col_lead: '২০২৬ এগিয়ে', col_margin: 'ব্যবধান %',
+  analysis_h: 'বিভিন্ন অংশ কীভাবে ভোট দিয়েছে', women: 'মহিলা', loading: 'লোড হচ্ছে…', no_ac: 'তথ্য নেই — কেন্দ্র',
+  modes: {win26:'জয়ী – বিধানসভা ২০২৬', win24:'এগিয়ে – লোকসভা ২০২৪ (অংশ)', win24pc:'জয়ী – লোকসভা ২০২৪ (আসন)', win21:'জয়ী – বিধানসভা ২০২১',
+   mus:'মুসলিম %', 'c:BRAHMIN':'ব্রাহ্মণ %', 'c:GENERAL':'সাধারণ (অ-ব্রাহ্মণ) %', 'c:MAHISHYA':'মাহিষ্য %', 'c:OBC':'ওবিসি %', 'c:SC':'তফসিলি জাতি %', 'c:ST':'তফসিলি উপজাতি %', 'c:UNCL':'অশ্রেণীভুক্ত %',
+   'l:HINDI':'হিন্দিভাষী %', 'l:URDU':'উর্দুভাষী %', 'l:NEPALI':'নেপালিভাষী %', 'l:SANTALI':'সাঁওতালিভাষী %', 'g:F':'মহিলা %', 'a:60+':'৬০+ বয়স %', 'a:18-29':'১৮–২৯ বয়স %', n:'ভোটার (সংখ্যা)'},
+  party: {TMC:'তৃণমূল', BJP:'বিজেপি', LEFT:'বাম', INC:'কংগ্রেস', ISF:'আইএসএফ', OTH:'অন্যান্য'},
+  caste_lbl: {MUSLIM:'মুসলিম', BRAHMIN:'ব্রাহ্মণ', GENERAL:'সাধারণ (কায়স্থ প্রভৃতি)', MAHISHYA:'মাহিষ্য', OBC:'ওবিসি', SC:'তফসিলি জাতি', ST:'তফসিলি উপজাতি', UNCL:'অশ্রেণীভুক্ত'},
+  lang_lbl: {BENGALI:'বাংলা', HINDI:'হিন্দি', URDU:'উর্দু', NEPALI:'নেপালি', SANTALI:'সাঁওতালি', KURUKH_SADRI:'কুড়ুখ/সাদরি'},
+  src: {'Form20':'ফর্ম ২০', 'Wikipedia':'উইকিপিডিয়া', 'Wikipedia (segment lead only)':'উইকিপিডিয়া, শুধু এগিয়ে থাকা দল'},
+ }
+};
+function t(k){ return (T[LANG][k] !== undefined) ? T[LANG][k] : (T.en[k] !== undefined ? T.en[k] : k); }
+function applyI18n(){
+  document.querySelectorAll('[data-i18n]').forEach(e => e.innerHTML = t(e.dataset.i18n));
+  document.querySelectorAll('[data-i18n-ph]').forEach(e => e.placeholder = t(e.dataset.i18nPh));
+  const sw = document.getElementById('langsw');
+  if (sw) sw.innerHTML = LANG === 'bn' ? '<a href="#" onclick="setLang(\'en\');return false">English</a>'
+                                       : '<a href="#" onclick="setLang(\'bn\');return false">বাংলা</a>';
+}
+
+// ------------------------------------------------------------------ analysis paragraph
+function analysisHTML(D_, m){
+  const P = t('party'), bn = LANG === 'bn';
+  const f1 = x => D((Math.round(x * 10) / 10).toFixed(1));
+  const f0 = x => D(Math.round(x));
+  const acn = bn ? (m.name_bn || m.name).replace(/\s*\(.*\)\s*/, '') : m.name;
+  const out = [];
+  // --- P1 results & trend
+  const sh = y => { const w = m.el[y]; if (!w || !w.v || !w.tot) return null;
+    const s = {}; for (const k of ['TMC','BJP','LEFT','INC','ISF','OTH']) s[k] = 100 * (w.v[k] || 0) / w.tot; return s; };
+  const s26 = sh('2026'), s24 = sh('2024'), s21 = sh('2021');
+  const w26 = m.el['2026'], w24 = m.el['2024'], w21 = m.el['2021'];
+  let p1 = [];
+  if (w26 && s26) {
+    const ord = Object.keys(s26).sort((a, b) => s26[b] - s26[a]);
+    p1.push(bn ? `২০২৬ সালে ${acn} কেন্দ্রে ${P[ord[0]]} ${f1(s26[ord[0]])}% ভোট পেয়ে জয়ী হয়েছে, ${P[ord[1]]}-এর (${f1(s26[ord[1]])}%) চেয়ে ${f1(s26[ord[0]] - s26[ord[1]])} শতাংশ-বিন্দু এগিয়ে।`
+               : `In 2026, ${P[ord[0]]} won ${acn} with ${f1(s26[ord[0]])}% of the vote, ${f1(s26[ord[0]] - s26[ord[1]])} points ahead of ${P[ord[1]]} (${f1(s26[ord[1]])}%).`);
+  }
+  if (w24) {
+    const pcs = w24.pc ? (bn ? ` ${w24.pc.name_bn || w24.pc.name} লোকসভা আসনে জয়ী হয় ${P[w24.pc.w] || w24.pc.w}।` : ` The ${w24.pc.name} PC was won by ${P[w24.pc.w] || w24.pc.w}.`) : '';
+    p1.push(bn ? `২০২৪ লোকসভা নির্বাচনে এই বিধানসভা অংশে ${P[w24.w] || w24.w} এগিয়ে ছিল${s24 ? ` (${f1(s24[w24.w])}%)` : ''}।${pcs}`
+               : `In the 2024 Lok Sabha election ${P[w24.w] || w24.w} led in this assembly segment${s24 ? ` (${f1(s24[w24.w])}%)` : ''}.${pcs}`);
+  }
+  if (w21 && s21) p1.push(bn ? `২০২১ সালে ${P[w21.w]} ${f1(s21[w21.w])}% ভোট পেয়ে জিতেছিল।` : `In 2021, ${P[w21.w]} won with ${f1(s21[w21.w])}%.`);
+  if (s26 && s21) {
+    const main = Object.keys(s26).sort((a, b) => s26[b] - s26[a]).slice(0, 2);
+    const tr = main.map(p => bn ? `${P[p]} ${f1(s21[p])}% (২০২১)${s24 ? ` → ${f1(s24[p])}% (২০২৪)` : ''} → ${f1(s26[p])}% (২০২৬)`
+                                : `${P[p]} ${f1(s21[p])}% (2021)${s24 ? ` → ${f1(s24[p])}% (2024)` : ''} → ${f1(s26[p])}% (2026)`);
+    p1.push(bn ? `ভোটের হারের পরিবর্তন: ${tr.join('; ')}।` : `Vote-share trend: ${tr.join('; ')}.`);
+  }
+  out.push(p1.join(' '));
+
+  const F = D_.facts;
+  if (!F) {
+    out.push(bn ? 'এই কেন্দ্রের ২০২৬-এর বুথভিত্তিক ফলাফল পাওয়া যায়নি, তাই ভোটকে বুথের জনবিন্যাসের সঙ্গে মেলানো সম্ভব হয়নি।'
+                : 'Booth-wise 2026 results are not available for this constituency, so the vote could not be linked to booth demography.');
+    return out.map(p => `<p>${p}</p>`).join('');
+  }
+  const top = s => Object.keys(s).sort((a, b) => s[b] - s[a]);
+  const GL = bn ? {'c:SC':'তফসিলি জাতি', 'c:ST':'তফসিলি উপজাতি', 'c:BRAHMIN':'ব্রাহ্মণ', 'c:GENERAL':'সাধারণ (কায়স্থ প্রভৃতি)', 'c:MAHISHYA':'মাহিষ্য', 'c:OBC':'ওবিসি',
+                  'l:HINDI':'হিন্দিভাষী', 'l:URDU':'উর্দুভাষী', 'l:NEPALI':'নেপালিভাষী', 'l:SANTALI':'সাঁওতালিভাষী', 'l:KURUKH_SADRI':'কুড়ুখ/সাদরিভাষী',
+                  'a:18-29':'তরুণ (১৮–২৯ বছর)', 'a:60+':'৬০ বছরের বেশি বয়সী', 'g:F':'মহিলা'}
+                : {'c:SC':'SC', 'c:ST':'ST', 'c:BRAHMIN':'Brahmin', 'c:GENERAL':'General-caste (Kayastha etc.)', 'c:MAHISHYA':'Mahishya', 'c:OBC':'OBC',
+                  'l:HINDI':'Hindi-speaking', 'l:URDU':'Urdu-speaking', 'l:NEPALI':'Nepali-speaking', 'l:SANTALI':'Santali-speaking', 'l:KURUKH_SADRI':'Kurukh/Sadri-speaking',
+                  'a:18-29':'young (18–29)', 'a:60+':'60-plus', 'g:F':'women'};
+  // --- P2 religion
+  const R = F.dims.find(d => d.k === 'mus');
+  if (R) {
+    const hi = R.hi, lo = R.lo, th = top(hi.s), tl = top(lo.s);
+    const strong = Math.max(...Object.values(R.r).map(Math.abs)) >= 0.7;
+    let p = [];
+    p.push(bn ? (strong ? 'ভোটে ধর্মীয় বিভাজন স্পষ্ট।' : 'ধর্ম ভোটে কিছুটা প্রভাব ফেলেছে।') : (strong ? 'The vote split sharply along religious lines.' : 'Religion made some difference to the vote.'));
+    const hiTxt = R.quart ? (bn ? `সবচেয়ে বেশি মুসলিম ভোটারযুক্ত ${D(hi.n)}টি বুথে (গড়ে ${f0(hi.avg)}% মুসলিম)` : `In the ${hi.n} booths with the most Muslim voters (avg ${f0(hi.avg)}%)`)
+                          : (bn ? `যে ${D(hi.n)}টি বুথে মুসলিম ভোটার অন্তত ৬০% (গড়ে ${f0(hi.avg)}%)` : `In the ${hi.n} booths where Muslims are at least 60% of voters (avg ${f0(hi.avg)}%)`);
+    const loTxt = R.quart ? (bn ? `সবচেয়ে কম মুসলিম ভোটারযুক্ত ${D(lo.n)}টি বুথে (গড়ে ${f0(lo.avg)}%)` : `in the ${lo.n} booths with the fewest (avg ${f0(lo.avg)}%)`)
+                          : (bn ? `যে ${D(lo.n)}টি বুথে মুসলিম ভোটার ২০% বা তার কম` : `in the ${lo.n} booths where Muslims are 20% or less`);
+    p.push(bn ? `${hiTxt} ${P[th[0]]} পেয়েছে ${f1(hi.s[th[0]])}% এবং ${P[th[1]]} ${f1(hi.s[th[1]])}%; আর ${loTxt} ${P[tl[0]]} পেয়েছে ${f1(lo.s[tl[0]])}% ও ${P[tl[1]]} ${f1(lo.s[tl[1]])}%।`
+              : `${hiTxt}, ${P[th[0]]} got ${f1(hi.s[th[0]])}% and ${P[th[1]]} ${f1(hi.s[th[1]])}%; ${loTxt}, ${P[tl[0]]} got ${f1(lo.s[tl[0]])}% and ${P[tl[1]]} ${f1(lo.s[tl[1]])}%.`);
+    if (R.est) {
+      const em = Object.keys(R.est).sort((a, b) => R.est[b][0] - R.est[a][0])[0];
+      const eo = Object.keys(R.est).sort((a, b) => R.est[b][1] - R.est[a][1])[0];
+      p.push(bn ? `বুথভিত্তিক (ইকোলজিক্যাল রিগ্রেশন) হিসাবে আনুমানিক ${f0(R.est[em][0])}% মুসলিম ভোটার ${P[em]}-কে এবং অন্যান্য ভোটারদের প্রায় ${f0(R.est[eo][1])}% ${P[eo]}-কে ভোট দিয়েছেন।`
+                : `A booth-level (ecological regression) estimate suggests roughly ${f0(R.est[em][0])}% of Muslim voters backed ${P[em]}, while about ${f0(R.est[eo][1])}% of other voters backed ${P[eo]}.`);
+    }
+    if (Math.abs(hi.t - lo.t) >= 3)
+      p.push(bn ? `ভোটদানের হার মুসলিম-প্রধান বুথে ${f1(hi.t)}%, কম-মুসলিম বুথে ${f1(lo.t)}% (২০২৬ তালিকার ভোটারের তুলনায়)।`
+                : `Turnout was ${f1(hi.t)}% in the Muslim-majority booths against ${f1(lo.t)}% in the low-Muslim booths (relative to the 2026 roll).`);
+    if (hi.s24 && lo.s24) {
+      const a = th[0], b = tl[0];
+      p.push(bn ? `একই বুথগুলিতে ২০২৪-এর তুলনায়: মুসলিম-প্রধান বুথে ${P[a]}-এর ভোট ${f1(hi.s24[a])}% থেকে ${f1(hi.s[a])}% হয়েছে; কম-মুসলিম বুথে ${P[b]}-এর ভোট ${f1(lo.s24[b])}% থেকে ${f1(lo.s[b])}% হয়েছে।`
+                : `Compared with 2024 in the same booths, ${P[a]}'s share in the Muslim-majority booths moved from ${f1(hi.s24[a])}% to ${f1(hi.s[a])}%, and ${P[b]}'s share in the low-Muslim booths from ${f1(lo.s24[b])}% to ${f1(lo.s[b])}%.`);
+    }
+    out.push(p.join(' '));
+  }
+  const cp = consText(F.cons); if (cp) out.push(cp);
+  // --- P3 caste / language, P4 age / sex
+  const intro = F.sub ? (bn ? 'ধর্মের প্রভাব আলাদা করতে, যে বুথগুলিতে মুসলিম ভোটার ৩০%-এর কম শুধু সেগুলি তুলনা করলে: ' : 'Looking only at booths where Muslims are under 30% of voters (to separate out religion): ')
+                      : '';
+  const item = d => {
+    const p = d.best, h = d.hi, l = d.lo;
+    const ch = (h.s24 && l.s24) ? (bn ? ` (২০২৪-এ যথাক্রমে ${f1(h.s24[p])}% ও ${f1(l.s24[p])}%)` : ` (2024: ${f1(h.s24[p])}% vs ${f1(l.s24[p])}%)`) : '';
+    return bn ? `${GL[d.k]} ভোটার সবচেয়ে বেশি এমন এক-চতুর্থাংশ বুথে (গড়ে ${f0(h.avg)}%) ${P[p]} পেয়েছে ${f1(h.s[p])}%, আর সবচেয়ে কম এমন বুথে (গড়ে ${f0(l.avg)}%) ${f1(l.s[p])}%${ch}`
+              : `the quarter of booths with the most ${GL[d.k]} voters (avg ${f0(h.avg)}%) gave ${P[p]} ${f1(h.s[p])}%, against ${f1(l.s[p])}% in the quarter with the fewest (avg ${f0(l.avg)}%)${ch}`;
+  };
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const soc = F.dims.filter(d => d.k[0] === 'c' || d.k[0] === 'l');
+  if (F.nbase) {
+    if (soc.length) out.push(intro + (bn ? soc.map(item).join('; ') + '।' : (intro ? '' : '') + soc.map((d, i) => (i || intro) ? item(d) : cap(item(d))).join('; ') + '.'));
+    else out.push(bn ? 'জাতি বা মাতৃভাষার গঠনের সঙ্গে বুথের ভোটের কোনও জোরালো সম্পর্ক দেখা যায়নি।' : 'The caste and mother-tongue mix of booths showed no strong link with the vote.');
+    const as = F.dims.filter(d => d.k[0] === 'a' || d.k[0] === 'g');
+    if (as.length) out.push((bn ? 'বয়স ও লিঙ্গ: ' : 'Age and sex: ') + (bn ? as.map(item).join('; ') + '।' : as.map(item).join('; ') + '.'));
+    else out.push(bn ? 'বুথের বয়স বা লিঙ্গ গঠনের সঙ্গে ভোটের স্পষ্ট সম্পর্ক পাওয়া যায়নি।' : 'The age and gender profile of booths showed no clear link with the vote.');
+  } else if (F.sub) {
+    out.push(bn ? 'এই কেন্দ্রে মুসলিম-সংখ্যালঘু বুথ খুব কম, তাই জাতি, ভাষা, বয়স বা লিঙ্গের প্রভাব আলাদা করে মাপা যায়নি।'
+                : 'Too few booths here have a Muslim minority to measure caste, language, age or sex effects separately from religion.');
+  }
+  out.push(`<span class="muted small">${bn ? `দ্রষ্টব্য: ${D(F.nb)}টি বুথের ফলাফল ও জনবিন্যাস মিলিয়ে বুথ-স্তরের প্রবণতা — এটি ব্যক্তির ভোট নয়; ধর্ম, জাতি ও ভাষা নাম থেকে অনুমিত।${F.al24 ? '' : ' এই কেন্দ্রে ২০২৪-এর বুথ নম্বর বদলে যাওয়ায় বুথভিত্তিক তুলনা কেবল ২০২৬-এর।'}`
+      : `Note: booth-level patterns across ${F.nb} booths, matching results to demography — they describe booths, not individual voters; religion, caste and language are inferred from names.${F.al24 ? '' : ' Booth numbers changed since 2024 here, so the booth-level comparison is for 2026 only.'}`}</span>`);
+  return out.map(p => `<p>${p}</p>`).join('');
+}
+
+// ------------------------------------------------------------------ consolidation (per AC)
+const BIN_ORD = k => parseFloat(k.split('-')[0]);
+function consText(c){
+  if (!c) return '';
+  const bn = LANG === 'bn', P = t('party'), f1 = x => D((Math.round(x*10)/10).toFixed(1));
+  const rng = k => { const [a, b] = k.split('-'); return D(a) + '–' + D(b); };
+  const parts = [];
+  const hb = c.h_bins || {}, hk = Object.keys(hb).sort((a,b)=>BIN_ORD(a)-BIN_ORD(b));
+  if (hk.length >= 2 && BIN_ORD(hk[0]) === 0) {
+    const lo = hk[0], hi = hk.filter(k => BIN_ORD(k) >= 15).pop();
+    if (hi) {
+      const a = hb[lo][0], b = hb[hi][0], d = b - a;
+      if (Math.abs(d) >= 4)
+        parts.push(bn ? `হিন্দু ভোটের একত্রীকরণ: মুসলিম ৫%-এর কম এমন বুথে অ-মুসলিম ভোটারদের আনুমানিক ${f1(a)}% বিজেপিকে ভোট দিয়েছেন, আর মুসলিম ${rng(hi)}% এমন মিশ্র বুথে ${f1(b)}% — অর্থাৎ মুসলিম উপস্থিতি বেশি হলে অ-মুসলিম ভোট বিজেপির দিকে ${d > 0 ? 'বেশি' : 'কম'} একত্রিত হয়েছে।`
+                     : `Hindu consolidation: in booths under 5% Muslim an estimated ${f1(a)}% of non-Muslim voters backed BJP, against ${f1(b)}% in mixed booths that are ${rng(hi)}% Muslim — non-Muslim votes were ${d > 0 ? 'more' : 'less'} consolidated behind BJP where Muslims are more numerous.`);
+      else
+        parts.push(bn ? `মুসলিম উপস্থিতির সঙ্গে অ-মুসলিম ভোটারদের বিজেপি-সমর্থনের (আনুমানিক ${f1(a)}% বনাম ${f1(b)}%) উল্লেখযোগ্য পার্থক্য নেই।`
+                       : `Non-Muslim support for BJP hardly changes with the Muslim share of the booth (est. ${f1(a)}% vs ${f1(b)}%).`);
+    }
+  }
+  const mb = c.m_bins || {};
+  if (mb['30-50'] && mb['85-100']) {
+    const a = mb['30-50'][0], b = mb['85-100'][0], X = P[c.X] || c.X;
+    parts.push(bn ? `মুসলিম ভোটের একত্রীকরণ: মিশ্র বুথে (৩০–৫০% মুসলিম) মুসলিম ভোটারদের আনুমানিক ${f1(a)}% ${X}-কে ভোট দিয়েছেন, ৮৫%-এর বেশি মুসলিম বুথে ${f1(b)}%।`
+                   : `Muslim consolidation: an estimated ${f1(a)}% of Muslim voters backed ${X} in mixed booths (30–50% Muslim) and ${f1(b)}% in booths over 85% Muslim.`);
+  }
+  if (!parts.length) return '';
+  return parts.join(' ') + ` <span class="muted small">${bn ? '(অনুমান: বুথের ফল থেকে প্রায়-সম্পূর্ণ মুসলিম বা অ-মুসলিম বুথের ভোটধারা বাদ দিয়ে হিসাব)' : '(estimate: derived by netting out the voting pattern of near-all-Muslim or near-all-non-Muslim booths)'}</span>`;
+}
+
+// ------------------------------------------------------------------ statewide patterns card
+function patternsHTML(S){
+  const bn = LANG === 'bn', f1 = x => D((Math.round(x*10)/10).toFixed(1));
+  const lab = k => { const [a, b] = k.split('-'); return (b === '100' ? (bn ? `${D(a)}%+` : `${a}%+`) : `${D(a)}–${D(b)}%`); };
+  const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : '') + D(Math.abs(x).toFixed(1));
+  const hb = Object.entries(S.h_bins).map(([k, v]) => [lab(k), v[0], `${v[1]} booths, ${v[2]} ACs`]);
+  const ah = Object.entries(S.ac_h).map(([k, v]) => [lab(k), v[0], `${v[1]} ACs`]);
+  const am = Object.entries(S.ac_m).map(([k, v]) => [lab(k), v[0], `${v[1]} ACs`]);
+  const mb = Object.entries(S.m_bins).map(([k, v]) => [lab(k), v[0], `${v[1]} booths`]);
+  const sw = Object.entries(S.swing).map(([k, v]) => `<tr><td class="l">${lab(k)}</td><td>${sgn(v[0])}</td><td>${sgn(v[1])}</td><td>${D(v[2])}</td></tr>`).join('');
+  const h0 = S.h_bins['0-5'][0], h3 = S.h_bins['30-50'][0], a0 = S.ac_h['0-10'][0], a5 = S.ac_h['50-100'][0];
+  const m0 = S.ac_m['10-20'][0], m5 = S.ac_m['50-100'][0];
+  const s0 = S.swing['0-10'][0], s5 = S.swing['50-100'][0];
+  const [pos, nAC] = S.h_slope_pos;
+  const txt = bn
+   ? `<p><b>হিন্দু ভোটের একত্রীকরণ মুসলিম উপস্থিতির সঙ্গে বাড়ে।</b> একই কেন্দ্রের মধ্যে, যে বুথে মুসলিম ৫%-এর কম সেখানে অ-মুসলিম ভোটারদের আনুমানিক ${f1(h0)}% বিজেপিকে ভোট দিয়েছেন; ৩০–৫০% মুসলিম বুথে ${f1(h3)}%। ${D(nAC)}টির মধ্যে ${D(pos)}টি কেন্দ্রে এই প্রবণতা একই দিকে। কেন্দ্র-স্তরেও: যে কেন্দ্রে মুসলিম ১০%-এর কম সেখানে অ-মুসলিমদের বিজেপি-সমর্থন গড়ে ${f1(a0)}%, মুসলিম-প্রধান কেন্দ্রে ${f1(a5)}% (r = ${D(S.ac_h_r)})।</p>
+      <p><b>উল্টো দিক:</b> মুসলিম ভোট সবচেয়ে বেশি একত্রিত (প্রধানত তৃণমূলের দিকে) যেখানে মুসলিমরা সংখ্যালঘু — ১০–২০% মুসলিম কেন্দ্রে আনুমানিক ${f1(m0)}%; মুসলিম-প্রধান কেন্দ্রে তা নেমে ${f1(m5)}%, কারণ সেখানে ভোট কংগ্রেস, বাম, আইএসএফ ও অন্যান্যদের মধ্যে ভাগ হয়েছে।</p>
+      <p><b>২০২১ থেকে ২০২৬-এর পরিবর্তন</b> কিন্তু মুসলিম-প্রধান কেন্দ্রে বেশি নয়: মুসলিম ১০%-এর কম কেন্দ্রে বিজেপির ভোট বেড়েছে ${sgn(s0)} শতাংশ-বিন্দু, মুসলিম-প্রধান কেন্দ্রে মাত্র ${sgn(s5)}।</p>`
+   : `<p><b>Hindu consolidation rises with Muslim presence.</b> Within the same constituency, an estimated ${f1(h0)}% of non-Muslim voters backed BJP in booths under 5% Muslim, against ${f1(h3)}% in booths that are 30–50% Muslim; the slope points the same way in ${pos} of ${nAC} constituencies. Across constituencies too: non-Muslim BJP support averages ${f1(a0)}% where Muslims are under 10%, and ${f1(a5)}% in Muslim-majority seats (r = ${S.ac_h_r}).</p>
+      <p><b>The reverse:</b> Muslim votes are most consolidated (mainly behind TMC) where Muslims are a minority — about ${f1(m0)}% in seats 10–20% Muslim — and fall to ${f1(m5)}% in Muslim-majority seats, where the vote splits between INC, Left, ISF and others.</p>
+      <p><b>The 2021→2026 swing</b> was not concentrated in Muslim-heavy seats: BJP gained ${sgn(s0)} points in seats under 10% Muslim but only ${sgn(s5)} in Muslim-majority seats.</p>`;
+  return `<h3>${bn ? 'লুকোনো প্রবণতা: ধর্ম ও ভোটের একত্রীকরণ (২০২৬)' : 'Hidden patterns: religion and vote consolidation (2026)'}</h3>${txt}
+   <div class="charts" style="margin-top:10px">
+    <div class="card"><h3>${bn ? 'অ-মুসলিমদের বিজেপি-সমর্থন — বুথের মুসলিম % অনুযায়ী' : 'Non-Muslim BJP support by booth Muslim %'}</h3>${hbarsAbs(hb)}</div>
+    <div class="card"><h3>${bn ? 'অ-মুসলিমদের বিজেপি-সমর্থন — কেন্দ্রের মুসলিম % অনুযায়ী' : 'Non-Muslim BJP support by constituency Muslim %'}</h3>${hbarsAbs(ah)}</div>
+    <div class="card"><h3>${bn ? 'মুসলিমদের প্রধান বিজেপি-বিরোধী দলকে সমর্থন — কেন্দ্রের মুসলিম % অনুযায়ী' : 'Muslim support for main anti-BJP party by constituency Muslim %'}</h3>${hbarsAbs(am)}</div>
+    <div class="card"><h3>${bn ? 'ভোটের হারে পরিবর্তন ২০২১→২০২৬ (শতাংশ-বিন্দু)' : 'Vote-share change 2021→2026 (points)'}</h3>
+     <table class="bt mini"><thead><tr><th class="l">${bn ? 'কেন্দ্রে মুসলিম' : 'Seat Muslim %'}</th><th>${pname('BJP')}</th><th>${pname('TMC')}</th><th>${bn ? 'কেন্দ্র' : 'Seats'}</th></tr></thead><tbody>${sw}</tbody></table></div>
+   </div>
+   <p class="note">${bn ? 'পদ্ধতি: বুথের ফল থেকে প্রায়-সম্পূর্ণ মুসলিম বুথের (≥৮৫%) বিজেপি-ভোট বাদ দিয়ে অ-মুসলিমদের সমর্থন, এবং প্রায়-সম্পূর্ণ অ-মুসলিম বুথের (≤৫%) ভোটধারা বাদ দিয়ে মুসলিমদের সমর্থন অনুমান করা হয়েছে (ইকোলজিক্যাল অনুমান)। এটি সম্পর্ক দেখায়, কারণ প্রমাণ করে না; নাম থেকে ধর্ম অনুমানের ভুল মিশ্র বুথে ফলাফলে কিছুটা প্রভাব ফেলতে পারে।'
+     : 'Method: non-Muslim support is estimated by netting out the BJP vote of near-all-Muslim booths (≥85%) in the same constituency; Muslim support by netting out the pattern of near-all-non-Muslim booths (≤5%). This is ecological inference: it shows association, not cause, and errors in name-based religion inference can bias mixed booths somewhat.'}</p>`;
+}

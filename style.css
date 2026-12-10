@@ -1,0 +1,121 @@
+:root{
+  color-scheme:light;
+  --surface-0:#f6f6f4; --surface-1:#ffffff; --line:#e3e3df; --grid:#ececea;
+  --text-primary:#191919; --text-secondary:#666666; --accent:#257de0;
+  --bar:#257de0; --hover:#f0f5fc;
+  --TMC:#1f9e4a; --BJP:#f47230; --LEFT:#d62728; --INC:#257de0; --ISF:#6a4ce2; --OTH:#9a9a9a;
+}
+@media (prefers-color-scheme: dark){
+  :root{color-scheme:dark;
+    --surface-0:#111111; --surface-1:#191919; --line:#2e2e2e; --grid:#262626;
+    --text-primary:#efefef; --text-secondary:#9c9c9c; --accent:#338ced; --bar:#338ced; --hover:#1f2a38;
+    --TMC:#2bb35a; --BJP:#e76624; --LEFT:#eb6263; --INC:#338ced; --ISF:#9887ef; --OTH:#7a7a7a;}
+}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Bengali",sans-serif;
+  background:var(--surface-0);color:var(--text-primary)}
+a{color:var(--accent)}
+header.top{padding:12px 20px;border-bottom:1px solid var(--line);background:var(--surface-1);
+  display:flex;gap:16px;align-items:baseline;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0}
+header.top .sub{color:var(--text-secondary);font-size:12.5px}
+.wrap{padding:16px 20px}
+.controls{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+select,input[type=search]{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;
+  background:var(--surface-1);color:var(--text-primary)}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 8px;font-size:14px}
+.muted{color:var(--text-secondary)}
+.small{font-size:12px}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:16px}
+@media (max-width:900px){.grid-main{grid-template-columns:1fr}}
+#map svg{width:100%;height:auto;display:block}
+#map path{stroke:var(--surface-1);stroke-width:.6;cursor:pointer}
+#map path:hover{stroke:var(--text-primary);stroke-width:1.4}
+#map path.sel{stroke:var(--text-primary);stroke-width:2}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:12px;align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.ramp{display:flex;align-items:center;gap:6px}
+.ramp .bar{width:160px;height:10px;border-radius:3px}
+.tip{position:fixed;pointer-events:none;background:var(--surface-1);border:1px solid var(--line);
+  border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 16px rgba(0,0,0,.15);display:none;z-index:9;max-width:260px}
+.hbar{display:grid;grid-template-columns:minmax(0,10.5em) minmax(60px,1fr) 52px;gap:4px 8px;align-items:center;font-size:12.5px}
+.hbar>div:nth-child(3n+1){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hbar .t{height:12px;background:var(--grid);border-radius:4px;overflow:hidden}
+.hbar .f{height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.hbar .v{text-align:right;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.tile .k{font-size:12px;color:var(--text-secondary)} .tile .n{font-size:22px;font-weight:600}
+.pill{display:inline-block;padding:1px 8px;border-radius:10px;color:#fff;font-size:12px;font-weight:600}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px;margin-bottom:16px}
+.tablewrap{overflow:auto;max-height:75vh;border:1px solid var(--line);border-radius:10px;background:var(--surface-1)}
+table.bt{border-collapse:collapse;font-size:12.5px;width:max-content;min-width:100%}
+table.bt th,table.bt td{padding:5px 8px;border-bottom:1px solid var(--grid);text-align:right;white-space:nowrap}
+table.bt th{position:sticky;top:0;background:var(--surface-1);cursor:pointer;user-select:none;z-index:1;
+  border-bottom:1px solid var(--line)}
+table.bt th:hover{color:var(--accent)}
+table.bt th.asc::after{content:" ▲"} table.bt th.desc::after{content:" ▼"}
+table.bt td.l,table.bt th.l{text-align:left}
+table.bt td.nm{max-width:260px;overflow:hidden;text-overflow:ellipsis}
+table.bt td.sur{max-width:340px;overflow:hidden;text-overflow:ellipsis;color:var(--text-secondary)}
+table.bt tbody tr:hover{background:var(--hover)}
+table.bt td.hm{position:relative}
+.note{font-size:12px;color:var(--text-secondary);margin-top:10px}
+.btn{display:inline-block;padding:6px 12px;border-radius:6px;background:var(--accent);color:#fff;text-decoration:none;font-weight:600}
+/* ---- language switch, analysis, sticky booth column */
+.langsw{margin-left:auto;font-size:13px}
+header.top #back{font-size:13px}
+.analysis p{margin:6px 0 10px;line-height:1.6;max-width:75em}
+.elec{margin:8px 0;display:grid;gap:5px;font-size:13px}
+table.bt th.stick,table.bt td.stick{position:sticky;left:0;background:var(--surface-1);z-index:2}
+table.bt th.stick{z-index:3}
+table.bt.mini{font-size:12.5px;width:100%;min-width:0}
+table.bt.mini th{position:static;cursor:default}
+.csvlink{margin-left:auto}
+html[lang=bn] body{font-family:"Noto Sans Bengali","Hind Siliguri","Kalpurush",system-ui,sans-serif}
+
+/* ---- mobile */
+@media (max-width:640px){
+  body{font-size:14px}
+  header.top{padding:10px 12px;gap:6px}
+  header.top h1{font-size:16px;width:100%}
+  header.top .sub{font-size:12px;width:100%}
+  .langsw{margin-left:0}
+  .wrap{padding:10px}
+  .controls{gap:8px}
+  .controls label{display:flex;flex-direction:column;gap:3px;width:100%;font-size:12.5px}
+  .controls select,.controls input[type=search]{width:100%;font-size:15px;padding:8px}
+  .card{padding:12px}
+  .tiles{grid-template-columns:1fr 1fr;gap:8px}
+  .tile .n{font-size:19px}
+  .charts{grid-template-columns:1fr}
+  .hbar{grid-template-columns:minmax(0,8.5em) minmax(50px,1fr) 46px;font-size:12px}
+  .tablewrap{max-height:70vh}
+  table.bt{font-size:11.5px}
+  table.bt th,table.bt td{padding:5px 6px}
+  table.bt td.nm{max-width:150px}
+  table.bt td.sur{max-width:180px}
+  .btn{display:block;text-align:center;padding:10px}
+  .csvlink{margin-left:0}
+  #map path{stroke-width:.4}
+}
+@media (pointer:coarse){ .tip{display:none!important} }
+/* let grid/flex children shrink below their content width (long select options etc.) */
+.grid-main>*,.charts>*,.tiles>*,.hbar>*{min-width:0}
+select{max-width:100%}
+.analysis{overflow-wrap:anywhere}
+@media (max-width:640px){
+  html,body{overflow-x:hidden}
+  .controls label.chk{flex-direction:row;align-items:center;width:auto}
+  #map svg{max-height:none}
+}
+/* tabs + form20 */
+.tabs{display:flex;gap:4px;margin:0 0 14px;border-bottom:1px solid var(--line)}
+.tabs button{font:inherit;font-weight:600;padding:8px 16px;border:1px solid transparent;border-bottom:none;border-radius:8px 8px 0 0;
+  background:none;color:var(--text-secondary);cursor:pointer;margin-bottom:-1px}
+.tabs button.on{background:var(--surface-1);border-color:var(--line);color:var(--text-primary)}
+table.bt td.win{font-weight:700}
+table.bt tfoot td{position:sticky;bottom:0;background:var(--surface-1);border-top:2px solid var(--line);font-weight:600}
+.rng{display:inline-flex;gap:4px;align-items:center}
+.rng input{width:64px;font:inherit;padding:5px;border:1px solid var(--line);border-radius:6px;background:var(--surface-1);color:var(--text-primary)}
+@media (max-width:640px){ .tabs button{flex:1;padding:8px 6px} }

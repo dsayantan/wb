@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>বিধানসভা কেন্দ্র / Assembly constituency</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="top"><h1 id="title"></h1><span class="sub" id="subtitle"></span>
+ <span class="langsw" id="langsw"></span><a id="back" href="index.html" data-i18n="back_map"></a></header>
+<div class="wrap">
+ <div class="tiles" id="tiles"></div>
+ <div class="tabs" id="tabs"><button data-tab="demo" class="on"></button><button data-tab="f20"></button></div>
+ <div id="tab-f20" hidden><div class="card" id="f20"></div></div>
+ <div id="tab-demo">
+ <div class="card analysis" id="analysis" style="margin-bottom:16px"></div>
+ <div class="charts" id="charts"></div>
+ <div class="card" style="margin-bottom:16px"><h3 data-i18n="top20"></h3><div id="topsur" class="small"></div></div>
+ <div class="controls">
+  <b data-i18n="booths_h"></b>
+  <input type="search" id="q" data-i18n-ph="filter_ph">
+  <label class="chk"><input type="checkbox" id="showcount"> <span data-i18n="show_counts"></span></label>
+  <span class="muted small" id="cnt"></span>
+  <a href="#" id="csv" class="csvlink" data-i18n="csv"></a>
+ </div>
+ <div class="tablewrap"><table class="bt" id="tbl"><thead></thead><tbody></tbody></table></div>
+ <p class="note" data-i18n="table_note"></p>
+ </div>
+</div>
+<script src="i18n.js"></script>
+<script src="common.js"></script>
+<script src="f20.js"></script>
+<script>
+applyI18n();
+document.getElementById('title').textContent = t('loading');
+const acno = parseInt(new URLSearchParams(location.search).get('ac')) || 1;
+document.getElementById('back').href = 'index.html#ac=' + acno;
+const s = document.createElement('script'); s.src = `data/ac/${acno}.js`;
+s.onload = () => render(window.AC);
+s.onerror = () => { document.getElementById('title').textContent = t('no_ac') + ' ' + D(acno); };
+document.head.appendChild(s);
+
+let COLS, ROWS, sortKey = 'p', sortDir = 1;
+
+function render(Dd){
+  const m = Dd.meta;
+  document.title = `${D(acno)}. ${acName(m)}`;
+  document.getElementById('title').innerHTML = `${D(acno)}. ${esc(acName(m))} <span class="muted">${esc(LANG==='bn'?m.name:(m.name_bn||''))}</span>`;
+  document.getElementById('subtitle').textContent = `${distName(m)} ${t('district_sfx')} · ${D(Dd.booths.length)} ${t('booths')} · ${num(Dd.n)} ${t('voters')}`;
+  const el = (y,l)=>{ const w=m.el[y]; let x = `<div class="card tile"><div class="k">${l}</div><div class="n">${w?pill(w.w):'–'}</div>
+     <div class="small muted">${w&&w.m!=null?t('margin')+' '+fmt(w.m)+'%':''} ${w?esc(srcName(w.src)):''}</div>`;
+     if(y==='2024' && w && w.pc) x += `<div class="small" style="margin-top:4px"><span class="muted">${esc(LANG==='bn'?(w.pc.name_bn||w.pc.name):w.pc.name)} ${t('pc_won')}</span> ${pill(w.pc.w)}${w.pc.m!=null?` <span class="muted">${t('margin')} ${fmt(w.pc.m)}%</span>`:''}</div>`;
+     return x + '</div>'; };
+  const g = Dd.g, gt=(g.M||0)+(g.F||0)+(g.T||0);
+  document.getElementById('tiles').innerHTML =
+    `<div class="card tile"><div class="k">${t('voters_cap')}</div><div class="n">${num(Dd.n)}</div><div class="small muted">${D(Dd.booths.length)} ${t('booths')}</div></div>
+     <div class="card tile"><div class="k">${t('female')}</div><div class="n">${fmt(pct(g.F||0,gt))}%</div><div class="small muted">${num(g.F)} ${t('women')}</div></div>
+     <div class="card tile"><div class="k">${t('muslim')} (${LANG==='bn'?'অনুমিত':'inferred'})</div><div class="n">${fmt(pct(Dd.mus,Dd.n))}%</div><div class="small muted">${num(Dd.mus)} ${t('voters')}</div></div>`
+    + el('2026',t('ae26w')) + el('2024',t('ls24l')) + el('2021',t('ae21w'));
+  // tabs
+  const tb = document.querySelectorAll('#tabs button');
+  tb[0].textContent = ft('tab_demo'); tb[1].textContent = ft('tab_f20');
+  let f20done = false;
+  const show = k => { tb.forEach(b=>b.classList.toggle('on', b.dataset.tab===k));
+    document.getElementById('tab-demo').hidden = k!=='demo'; document.getElementById('tab-f20').hidden = k!=='f20';
+    if(k==='f20' && !f20done){ initF20(Dd); f20done = true; }
+    history.replaceState(null,'', location.search + (k==='f20' ? '#f20' : '')); };
+  tb.forEach(b=>b.onclick=()=>show(b.dataset.tab));
+  show(location.hash==='#f20' ? 'f20' : 'demo');
+  document.getElementById('analysis').innerHTML = `<h3>${t('analysis_h')}</h3>` + analysisHTML(Dd, m);
+  const ch = charts(Dd);
+  document.getElementById('charts').innerHTML =
+    `<div class="card"><h3>${t('religion')}</h3>${ch.religion}</div>
+     <div class="card"><h3>${t('caste')}</h3>${ch.caste}</div>
+     <div class="card"><h3>${t('gender')}</h3>${ch.gender}</div>
+     <div class="card"><h3>${t('age')}</h3>${ch.age}</div>
+     <div class="card"><h3>${t('mt')}</h3>${ch.lang}</div>`;
+  document.getElementById('topsur').innerHTML = Dd.top.map(([s,c])=>`${esc(s)} <span class="muted">${fmt(pct(c,Dd.n))}%</span>`).join(' · ');
+
+  ROWS = Dd.booths.map(b=>{
+    const g=b.g||{}, a=b.a||{}, c=b.c||{}, l=b.l||{};
+    const gt=(g.M||0)+(g.F||0)+(g.T||0), at=ageTot(a);
+    const r = {p:b.p, nm:b.nm, n:b.n, M:[g.M||0,gt], F:[g.F||0,gt],
+      a1:[a['18-29']||0,at], a2:[a['30-39']||0,at], a3:[a['40-59']||0,at], a4:[a['60+']||0,at],
+      mus:[b.mus,b.n], top:(b.top||[]).map(x=>x[0]).join(', '), topfull:b.top||[],
+      r26:b.r26?b.r26[0]:'', r26m:b.r26?b.r26[1]:null};
+    CASTE_ORDER.filter(k=>k!=='MUSLIM').forEach(k=>r['c_'+k]=[c[k]||0,b.n]);
+    LANG_ORDER.forEach(k=>r['l_'+k]=[l[k]||0,b.n]);
+    return r;
+  });
+  const CL = t('caste_lbl'), LL = t('lang_lbl');
+  const short = {GENERAL: LANG==='bn'?'সাধারণ':'General', UNCL: LANG==='bn'?'অশ্রেণী':'Unclass.', SC: LANG==='bn'?'তফ. জাতি':'SC', ST: LANG==='bn'?'তফ. উপজাতি':'ST'};
+  COLS = [['p',t('col_booth'),1],['nm',t('col_name'),0],['n',t('col_voters'),1],['M',t('male'),2],['F',t('female'),2],
+    ['a1',D('18–29'),2],['a2',D('30–39'),2],['a3',D('40–59'),2],['a4',D('60+'),2],['mus',t('muslim'),2]]
+    .concat(CASTE_ORDER.filter(k=>k!=='MUSLIM').map(k=>['c_'+k, short[k]||CL[k], 2]))
+    .concat(LANG_ORDER.map(k=>['l_'+k, LL[k], 2]))
+    .concat([['top',t('col_top'),0],['r26',t('col_lead'),0],['r26m',t('col_margin'),1]]);
+  const thead = document.querySelector('#tbl thead');
+  thead.innerHTML = '<tr>' + COLS.map(([k,l,ty])=>`<th data-k="${k}" class="${ty===0?'l':''} ${k==='p'?'stick':''}">${esc(l)}</th>`).join('') + '</tr>';
+  thead.querySelectorAll('th').forEach(th=>th.onclick=()=>{
+    const k = th.dataset.k; sortDir = (sortKey===k) ? -sortDir : (['p','nm','top','r26'].includes(k)?1:-1); sortKey = k; draw(); });
+  document.getElementById('q').oninput = draw;
+  document.getElementById('showcount').onchange = draw;
+  document.getElementById('csv').onclick = e=>{ e.preventDefault(); csv(); };
+  draw();
+}
+function val(r,k){ const v=r[k]; return Array.isArray(v) ? pct(v[0],v[1]) : v; }
+function filtered(){
+  const q = document.getElementById('q').value.trim().toLowerCase().replace(/[০-৯]/g, d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));
+  let rows = ROWS;
+  if(q) rows = rows.filter(r=>String(r.p)===q || (r.nm||'').toLowerCase().includes(q) || r.top.toLowerCase().includes(q));
+  return rows.slice().sort((a,b)=>{ let x=val(a,sortKey), y=val(b,sortKey);
+    if(x==null||x==='') return 1; if(y==null||y==='') return -1;
+    return (typeof x==='string') ? sortDir*x.localeCompare(y) : sortDir*(x-y); });
+}
+function draw(){
+  const showc = document.getElementById('showcount').checked;
+  const rows = filtered();
+  document.querySelectorAll('#tbl th').forEach(th=>{ th.classList.toggle('asc', th.dataset.k===sortKey&&sortDir>0); th.classList.toggle('desc', th.dataset.k===sortKey&&sortDir<0); });
+  document.getElementById('cnt').textContent = `${D(rows.length)} / ${D(ROWS.length)} ${t('booths')}`;
+  document.querySelector('#tbl tbody').innerHTML = rows.map(r=>'<tr>'+COLS.map(([k])=>{
+    const v = r[k];
+    if(k==='p') return `<td class="stick">${D(v)}</td>`;
+    if(k==='nm') return `<td class="l nm" title="${esc(v)}">${esc(v)||'<span class="muted">–</span>'}</td>`;
+    if(k==='top') return `<td class="l sur" title="${esc(r.topfull.map(x=>x[0]+' '+x[1]).join(', '))}">${esc(v)}</td>`;
+    if(k==='r26') return `<td class="l">${v?pill(v):'<span class="muted">–</span>'}</td>`;
+    if(k==='r26m') return `<td>${fmt(v)}</td>`;
+    if(Array.isArray(v)) return `<td>${showc?num(v[0]):fmt(pct(v[0],v[1]))}</td>`;
+    return `<td>${typeof v==='number'?num(v):esc(v)}</td>`;
+  }).join('')+'</tr>').join('');
+}
+function csv(){
+  const rows = filtered();
+  const lines = [COLS.map(c=>'"'+c[1]+'"').join(',')].concat(rows.map(r=>COLS.map(([k])=>{
+    const v=r[k]; const x = Array.isArray(v)?(100*v[0]/(v[1]||1)).toFixed(2):(v==null?'':v);
+    return '"'+String(x).replace(/"/g,'""')+'"'; }).join(',')));
+  const blob = new Blob(['﻿'+lines.join('\n')], {type:'text/csv'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `AC${acno}_booths.csv`; a.click();
+}
+</script>
+</body></html>
