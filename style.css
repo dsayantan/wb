@@ -1,15 +1,9 @@
 :root{
   color-scheme:light;
-  --surface-0:#f6f6f4; --surface-1:#ffffff; --line:#e3e3df; --grid:#ececea;
+  --surface-0:#ffffff; --surface-1:#ffffff; --line:#e3e3df; --grid:#ececea;
   --text-primary:#191919; --text-secondary:#666666; --accent:#257de0;
   --bar:#257de0; --hover:#f0f5fc;
   --TMC:#1f9e4a; --BJP:#f47230; --LEFT:#d62728; --INC:#257de0; --ISF:#6a4ce2; --OTH:#9a9a9a;
-}
-@media (prefers-color-scheme: dark){
-  :root{color-scheme:dark;
-    --surface-0:#111111; --surface-1:#191919; --line:#2e2e2e; --grid:#262626;
-    --text-primary:#efefef; --text-secondary:#9c9c9c; --accent:#338ced; --bar:#338ced; --hover:#1f2a38;
-    --TMC:#2bb35a; --BJP:#e76624; --LEFT:#eb6263; --INC:#338ced; --ISF:#9887ef; --OTH:#7a7a7a;}
 }
 *{box-sizing:border-box}
 body{margin:0;font:14px/1.45 system-ui,-apple-system,"Segoe UI","Noto Sans Bengali",sans-serif;
