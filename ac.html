@@ -10,6 +10,7 @@
  <div class="tabs" id="tabs"><button data-tab="demo" class="on"></button><button data-tab="f20"></button></div>
  <div id="tab-f20" hidden><div class="card" id="f20"></div></div>
  <div id="tab-demo">
+ <div class="f20cta" id="f20cta" hidden></div>
  <div class="card desc" id="desc" style="margin-bottom:16px"></div>
  <div class="card analysis" id="analysis" style="margin-bottom:16px"></div>
  <div class="charts" id="charts"></div>
@@ -57,13 +58,20 @@ function render(Dd){
     + el('2026',t('ae26w')) + el('2024',t('ls24l')) + el('2021',t('ae21w'));
   // tabs
   const tb = document.querySelectorAll('#tabs button');
-  tb[0].textContent = ft('tab_demo'); tb[1].textContent = ft('tab_f20');
+  const bn_ = LANG==='bn';
+  tb[0].innerHTML = `<span class="tt">${bn_?'জনবিন্যাস ও বিশ্লেষণ':'Demography & analysis'}</span><span class="ts">${bn_?'ধর্ম, জাতি, বয়স, কে কাকে ভোট দিয়েছে':'Religion, caste, age, how groups voted'}</span>`;
+  tb[1].innerHTML = `<span class="tt">${bn_?'ফর্ম ২০ (২০২৬) — বুথের ফল':'Form 20 (2026) — booth results'}</span><span class="ts">${bn_?'প্রতিটি বুথ, পঞ্চায়েত ও ওয়ার্ডের ভোট':'Votes by booth, panchayat and ward'}</span>`;
+  if (!Dd.f20) tb[1].hidden = true;
   let f20done = false;
   const show = k => { tb.forEach(b=>b.classList.toggle('on', b.dataset.tab===k));
     document.getElementById('tab-demo').hidden = k!=='demo'; document.getElementById('tab-f20').hidden = k!=='f20';
     if(k==='f20' && !f20done){ initF20(Dd); f20done = true; }
     history.replaceState(null,'', location.search + (k==='f20' ? '#f20' : '')); };
   tb.forEach(b=>b.onclick=()=>show(b.dataset.tab));
+  if (Dd.f20) { const cta = document.getElementById('f20cta');
+    cta.innerHTML = `<span>📊 ${bn_?'২০২৬-এর বুথভিত্তিক ফলাফল এবং পঞ্চায়েত ও পুরসভার ওয়ার্ড অনুযায়ী মোট ভোট দেখতে চান?':'Want the 2026 booth-wise results and vote totals by panchayat and municipal ward?'}</span><button type="button">${bn_?'ফর্ম ২০ খুলুন →':'Open Form 20 →'}</button>`;
+    cta.hidden = false;
+    cta.querySelector('button').onclick = () => { show('f20'); document.getElementById('tabs').scrollIntoView({behavior:'smooth'}); }; }
   show(location.hash==='#f20' ? 'f20' : 'demo');
   document.getElementById('desc').innerHTML = `<h3>${LANG==='bn'?'কেন্দ্রের পরিচিতি':'About this constituency'}</h3>${descHTML(Dd, m)}`;
   document.getElementById('analysis').innerHTML = `<h3>${t('analysis_h')}</h3>
