@@ -325,3 +325,131 @@ function plainHTML(Dd, m){
     li.push(bn ? 'জাতি, ভাষা, বয়স বা লিঙ্গ অনুযায়ী ভোটে বড় কোনও পার্থক্য দেখা যায়নি।' : 'No large differences by caste, language, age or gender.');
   return `<ul class="plain">${li.map(x => `<li>${x}</li>`).join('')}</ul>`;
 }
+
+/* ---------- AC description: demography, local bodies, how groups voted ---------- */
+function othNameOf(Dd){
+  if (!Dd.f20) return null;
+  const tot = {}; (Dd.booths || []).forEach(b => (b.v26 || []).forEach((v, i) => tot[i] = (tot[i] || 0) + v));
+  const oth = Dd.f20.cands.map((c, i) => [c, tot[i] || 0]).filter(([c]) => c[2] === 'OTH').sort((a, b) => b[1] - a[1]);
+  return (oth.length && oth[0][0][0].length <= 8 && !/\s/.test(oth[0][0][0])) ? oth[0][0][0] : null;
+}
+function wardRanges(ws){
+  const n = ws.filter(w => /^\d+$/.test(w)).map(Number), out = []; let i = 0;
+  while (i < n.length) { let j = i; while (j + 1 < n.length && n[j + 1] === n[j] + 1) j++;
+    out.push(j > i ? `${D(n[i])}–${D(n[j])}` : D(n[i])); i = j + 1; }
+  return out.concat(ws.filter(w => !/^\d+$/.test(w))).join(', ');
+}
+function listJoin(a){
+  const bn = LANG === 'bn';
+  if (a.length < 2) return a.join('');
+  return a.slice(0, -1).join(', ') + (bn ? ' ও ' : ' and ') + a[a.length - 1];
+}
+function bnGen(p){ return /[A-Za-z]$/.test(p) ? p + '-এর' : /[\u09be-\u09cc]$|[অআইঈউঊএঐওঔ]$/.test(p) ? p + 'র' : p + 'এর'; }
+function bnAcc(p){ return /[A-Za-z]$/.test(p) ? p + '-কে' : p + 'কে'; }
+function descHTML(Dd, m){
+  const bn = LANG === 'bn', P = t('party'), X = Dd.desc || {}, st = X.st || {};
+  const r0 = x => D(Math.round(x)), r1 = x => D(x < 10 ? (Math.round(x * 10) / 10).toFixed(1) : Math.round(x));
+  const name = bn ? (m.name_bn || m.name) : m.name;
+  const n = Dd.n || 1, g = Dd.g || {}, a = Dd.a || {}, c = Dd.c || {}, l = Dd.l || {};
+  const gt = (g.F || 0) + (g.M || 0) || 1, at = ['18-29', '30-39', '40-59', '60+'].reduce((s, k) => s + (a[k] || 0), 0) || 1;
+  const F = 100 * (g.F || 0) / gt, Yg = 100 * (a['18-29'] || 0) / at, O = 100 * (a['60+'] || 0) / at;
+  const cp = k => 100 * (c[k] || 0) / n;
+  const cmp = (v, s, unit) => { if (s == null) return ''; const d = v - s;
+    if (Math.abs(d) < unit) return bn ? ' (রাজ্যের গড়ের কাছাকাছি)' : ' (close to the state average)';
+    return bn ? ` (রাজ্যের গড় ${r1(s)}%-এর চেয়ে ${d > 0 ? 'বেশি' : 'কম'})` : ` (${d > 0 ? 'above' : 'below'} the state average of ${r1(s)}%)`; };
+  let h = '';
+  // ---- demography
+  let p = bn
+    ? `${name} বিধানসভা কেন্দ্রে ${D(Dd.booths.length)}টি বুথে মোট ${num(n)} জন ভোটার। মহিলা ভোটার ${r1(F)}%${cmp(F, st.F, 1)}। ভোটারদের ${r0(Yg)}% ১৮–২৯ বছর বয়সি${cmp(Yg, st.y, 2)} এবং ${r0(O)}% ষাটোর্ধ্ব${cmp(O, st.o, 2)}। `
+    : `${name} has ${num(n)} voters in ${D(Dd.booths.length)} booths. Women are ${r1(F)}% of voters${cmp(F, st.F, 1)}. ${r0(Yg)}% are aged 18–29${cmp(Yg, st.y, 2)} and ${r0(O)}% are over 60${cmp(O, st.o, 2)}. `;
+  const stc = st.c || {};
+  p += bn ? `নাম থেকে অনুমান অনুযায়ী প্রায় ${r1(cp('MUSLIM'))}% ভোটার মুসলিম${cmp(cp('MUSLIM'), stc.MUSLIM, 3)}। `
+          : `Judging by names, about ${r1(cp('MUSLIM'))}% of voters are Muslim${cmp(cp('MUSLIM'), stc.MUSLIM, 3)}. `;
+  const CL = bn ? {SC: 'তফসিলি জাতি', ST: 'তফসিলি উপজাতি (আদিবাসী)', GEN: 'সাধারণ বর্ণ (ব্রাহ্মণ, কায়স্থ প্রভৃতি)', OBC: 'ওবিসি', MAHISHYA: 'মাহিষ্য'}
+                : {SC: 'Scheduled Castes (SC)', ST: 'Scheduled Tribes (ST)', GEN: 'general castes (Brahmin, Kayastha etc.)', OBC: 'OBC', MAHISHYA: 'Mahishya'};
+  const cs = [['SC', cp('SC')], ['ST', cp('ST')], ['GEN', cp('GENERAL') + cp('BRAHMIN')], ['OBC', cp('OBC')], ['MAHISHYA', cp('MAHISHYA')]]
+    .filter(x => x[1] >= 1).sort((x, y) => y[1] - x[1]).map(([k, v]) => bn ? `${CL[k]} প্রায় ${r1(v)}%` : `${CL[k]} about ${r1(v)}%`);
+  if (cs.length) p += bn ? `হিন্দু ভোটারদের মধ্যে চেনা যায় এমন গোষ্ঠী: ${listJoin(cs)}; বাকি ${r0(cp('UNCL'))}% নামের বর্ণ নির্ধারণ করা যায়নি। `
+                         : `Among Hindus, the identifiable groups are ${listJoin(cs)} of all voters; for ${r0(cp('UNCL'))}% the caste could not be told from the name. `;
+  const LN = t('lang_lbl'), ls = Object.entries(l).filter(([k, v]) => k !== 'BENGALI' && 100 * v / n >= 2).sort((x, y) => y[1] - x[1]);
+  const ben = 100 * (l.BENGALI || 0) / n;
+  const LL = k => (LN && LN[k]) || k;
+  if (ben >= 50) p += ls.length
+    ? (bn ? `মাতৃভাষা মূলত বাংলা (${r0(ben)}%); এছাড়া ${listJoin(ls.map(([k, v]) => `${LL(k)} ${r1(100 * v / n)}%`))}। `
+          : `Most voters are Bengali speakers (${r0(ben)}%), with ${listJoin(ls.map(([k, v]) => `${LL(k)} ${r1(100 * v / n)}%`))}. `)
+    : (bn ? `প্রায় সব ভোটারের মাতৃভাষা বাংলা। ` : `Almost all voters are Bengali speakers. `);
+  else { const all = Object.entries(l).filter(([, v]) => 100 * v / n >= 2).sort((x, y) => y[1] - x[1]);
+    p += bn ? `ভোটারদের মাতৃভাষা: ${listJoin(all.map(([k, v]) => `${LL(k)} ${r1(100 * v / n)}%`))}। `
+            : `Mother tongue: ${listJoin(all.map(([k, v]) => `${LL(k)} ${r1(100 * v / n)}%`))}. `; }
+  if (Dd.top && Dd.top.length) p += bn ? `সবচেয়ে প্রচলিত পদবি: ${Dd.top.slice(0, 6).map(x => x[0]).join(', ')}।` : `The commonest surnames are ${Dd.top.slice(0, 6).map(x => x[0]).join(', ')}.`;
+  h += `<h4>${bn ? 'জনবিন্যাস' : 'Who the voters are'}</h4><p>${p}</p>`;
+  // ---- local bodies
+  const lb = X.lb;
+  if (lb && (lb.mun.length || lb.gp.length)) {
+    const nm = r => (bn && r[1]) ? r[1] : r[0];
+    let q = '';
+    if (lb.mun.length) {
+      const ms = lb.mun.map(r => bn ? `${nm(r)} (ওয়ার্ড ${wardRanges(r[2])})` : `${nm(r)} (ward${r[2].length > 1 ? 's' : ''} ${wardRanges(r[2])})`);
+      q += bn ? `পুর এলাকা: ${listJoin(ms)}। ` : `Municipal area: ${listJoin(ms)}. `;
+    }
+    if (lb.gp.length) q += bn ? `গ্রাম পঞ্চায়েত (${D(lb.gp.length)}টি): ${lb.gp.map(nm).join(', ')}।` : `Gram panchayats (${lb.gp.length}): ${lb.gp.map(nm).join(', ')}.`;
+    if (lb.mun.length && lb.gp.length) {
+      const mb = lb.mun.reduce((s, r) => s + r[3], 0), gb = lb.gp.reduce((s, r) => s + r[2], 0);
+      q += bn ? ` মোট বুথের ${r0(100 * mb / (mb + gb))}% পুর এলাকায়।` : ` ${r0(100 * mb / (mb + gb))}% of booths are in municipal areas.`;
+    }
+    h += `<h4>${bn ? 'পঞ্চায়েত ও পুরসভা' : 'Panchayats and municipalities'}</h4><p>${q}</p>`;
+  }
+  // ---- how groups voted
+  const gv = X.gv;
+  if (gv && gv.y) {
+    const othN = othNameOf(Dd);
+    const BN = {BJP: P.BJP || 'BJP', TMC: P.TMC || 'TMC', LCI: bn ? 'বাম-কংগ্রেস-আইএসএফ' : 'Left/Congress/ISF', OTH: bn ? 'ছোট দল ও নির্দল' : 'smaller parties and independents'};
+    const BY = (p, y) => (p === 'OTH' && y === '2026' && othN) ? othN : BN[p];
+    const GN = bn ? {HINDU: 'হিন্দু ও অন্যান্য অ-মুসলিম ভোটার', MUS: 'মুসলিম ভোটার', SC: 'তফসিলি জাতি (SC)', ST: 'আদিবাসী (ST)', GEN: 'সাধারণ বর্ণ (ব্রাহ্মণ, কায়স্থ প্রভৃতি)', OH: 'অন্যান্য হিন্দু (ওবিসি, মাহিষ্য ইত্যাদি)'}
+                  : {HINDU: 'Hindu and other non-Muslim voters', MUS: 'Muslim voters', SC: 'Scheduled Caste (SC) voters', ST: 'Tribal (ST) voters', GEN: 'General-caste voters (Brahmin, Kayastha etc.)', OH: 'Other Hindus (OBC, Mahishya etc.)'};
+    const YRS = ['2021', '2024', '2026'].filter(y => gv.y[y]);
+    const lines = [];
+    ['HINDU', 'MUS', 'SC', 'ST', 'GEN', 'OH'].forEach(k => {
+      const ys = YRS.filter(y => gv.y[y].est && gv.y[y].est[k]); if (!ys.length) return;
+      const E = y => gv.y[y].est[k], lead = y => Object.entries(E(y)).sort((x, z) => z[1] - x[1])[0];
+      const sz = k === 'HINDU' ? 100 - (gv.size.MUS || 0) : (gv.size[k] || 0);
+      const head = `<b>${GN[k]}</b> (${bn ? 'মোট ভোটারের ' : ''}${r1(sz)}%${bn ? '' : ' of voters'})`;
+      const leads = ys.map(y => lead(y)[0]), same = leads.every(x => x === leads[0]);
+      const yw = y => bn ? `${D(y)}-এ` : `in ${y}`;
+      let s;
+      if (same && ys.length === 1) {
+        const P0 = leads[0];
+        s = bn ? `${head}: ${D(ys[0])}-এ এঁদের ${fracWord(E(ys[0])[P0])} ${bnAcc(BY(P0, ys[0]))} ভোট দিয়েছেন।` : `${head}: in ${ys[0]}, ${fracWord(E(ys[0])[P0])} of them backed ${BY(P0, ys[0])}.`;
+      } else if (same) {
+        const P0 = leads[0], fw = ys.map(y => fracWord(E(y)[P0]));
+        const parts = fw.every(x => x === fw[0]) ? (bn ? `প্রতিবারই ${fw[0]}` : `${fw[0]} each time`) : listJoin(ys.map((y, i) => `${yw(y)} ${fw[i]}`));
+        const when = ys.length === 3 ? (bn ? 'তিনটি নির্বাচনেই' : 'in all three elections') : (bn ? `${D(ys[0])} ও ${D(ys[1])} দুবারই` : `in both ${ys[0]} and ${ys[1]}`);
+        s = bn ? `${head} ${when} মূলত ${bnAcc(BN[P0])} ভোট দিয়েছেন — ${parts}।` : `${head} mostly backed ${BN[P0]} ${when}: ${parts}.`;
+        const d = E(ys[ys.length - 1])[P0] - E(ys[0])[P0];
+        if (Math.abs(d) >= 5) s += bn ? ` ${bnGen(BN[P0])} প্রতি সমর্থন ${sizeWord(d)} ${d > 0 ? 'বেড়েছে' : 'কমেছে'}।` : ` Support for ${BN[P0]} ${d > 0 ? 'rose' : 'fell'} ${sizeWord(d)}.`;
+      } else {
+        const parts = ys.map(y => { const [pp, v] = lead(y); return bn ? `${yw(y)} ${fracWord(v)} ${bnAcc(BY(pp, y))}` : `${yw(y)} ${fracWord(v)} backed ${BY(pp, y)}`; });
+        s = bn ? `${head} — এঁদের ভোট বদলেছে: ${listJoin(parts)} ভোট দিয়েছেন।` : `${head} changed sides: ${listJoin(parts)}.`;
+      }
+      const yl = ys[ys.length - 1], sec = Object.entries(E(yl)).sort((x, z) => z[1] - x[1])[1];
+      if (sec && sec[1] >= 20) s += bn ? ` ${D(yl)}-এ এঁদের ${fracWord(sec[1])} ${bnAcc(BY(sec[0], yl))} ভোট দিয়েছেন।` : ` In ${yl}, ${fracWord(sec[1])} of them voted ${BY(sec[0], yl)}.`;
+      lines.push(`<li>${s}</li>`);
+    });
+    if (lines.length) {
+      const acY = YRS.filter(y => gv.y[y].how === 'ac');
+      const note = bn
+        ? `বুথভিত্তিক ফলাফল ও নাম থেকে অনুমিত জনবিন্যাস মিলিয়ে আনুমানিক হিসাব। ${acY.length ? `${listJoin(acY.map(D))}-এর বুথ নম্বর আজকের বুথের সঙ্গে মেলে না, তাই সেই ${acY.length > 1 ? 'বছরগুলির' : 'বছরের'} হিসাব কেন্দ্রের মোট ফল থেকে — শুধু হিন্দু/মুসলিম, এবং মুসলিমদের বিজেপি-ভোট ২০২৬-এর সমান ধরে নিয়ে; বর্ণভিত্তিক হিসাব নেই।` : ''}`
+        : `Estimates combine booth results with name-inferred demography. ${acY.length ? `Booth numbers for ${listJoin(acY)} do not match today's booths, so ${acY.length > 1 ? 'those years are' : 'that year is'} estimated from the constituency total — Hindu/Muslim only, assuming Muslims' small BJP vote was as in 2026; no caste breakdown.` : ''}`;
+      h += `<h4>${bn ? 'কোন গোষ্ঠী কাকে ভোট দিয়েছে' : 'How each group voted'}</h4><ul class="plain">${lines.join('')}</ul><p class="small muted">${note}</p>`;
+      // compact table
+      let tb = `<table class="gvt"><thead><tr><th></th>${YRS.map(y => `<th>${D(y)}</th>`).join('')}</tr></thead><tbody>`;
+      ['HINDU', 'MUS', 'SC', 'ST', 'GEN', 'OH'].forEach(k => {
+        if (!YRS.some(y => gv.y[y].est && gv.y[y].est[k])) return;
+        tb += `<tr><th>${GN[k].replace(/ \(.*\)$/, '')}</th>` + YRS.map(y => { const e = gv.y[y].est && gv.y[y].est[k];
+          return `<td>${e ? Object.entries(e).filter(([, v]) => v >= 5).sort((x, z) => z[1] - x[1]).map(([pp, v]) => `<span class="pc" style="border-color:${partyColor(pp === 'LCI' ? 'LEFT' : pp)}">${BY(pp, y)} ${r0(v)}%</span>`).join(' ') : '–'}</td>`; }).join('') + '</tr>';
+      });
+      h += `<details class="more"><summary>${bn ? 'আনুমানিক শতাংশের সারণি' : 'Table of estimated shares'}</summary>${tb}</tbody></table></details>`;
+    }
+  }
+  return h;
+}

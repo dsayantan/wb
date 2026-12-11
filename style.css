@@ -123,3 +123,24 @@ table.bt tfoot td{position:sticky;bottom:0;background:var(--surface-1);border-to
 ul.plain{margin:6px 0 6px;padding-left:20px;line-height:1.65}
 ul.plain li{margin:3px 0}
 details.more summary{cursor:pointer;color:var(--accent);font-weight:600;margin:6px 0}
+.desc h4{margin:14px 0 4px;font-size:15px}
+.desc h4:first-of-type{margin-top:4px}
+.desc p{margin:4px 0;line-height:1.6}
+table.gvt{border-collapse:collapse;margin-top:8px;font-size:13px;width:100%}
+table.gvt th,table.gvt td{border-bottom:1px solid #e5e5e5;padding:6px 8px;text-align:left;vertical-align:top}
+table.gvt tbody th{font-weight:600;white-space:nowrap}
+.pc{display:inline-block;border-left:4px solid #999;padding:0 6px 0 4px;margin:1px 4px 1px 0;white-space:nowrap}
+@media (max-width:640px){table.gvt{font-size:12px} table.gvt tbody th{white-space:normal}}
+/* two-level map zoom */
+.mapbox{position:relative}
+#map{overflow:hidden;touch-action:pan-x pan-y}
+#map.zoomed{overflow:auto;max-height:78vh;cursor:grab;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#map.zoomed.dragging{cursor:grabbing;user-select:none}
+#map.zoomed svg{width:250%;max-width:none;max-height:none}
+#map path{vector-effect:non-scaling-stroke}
+#map .aclbl{display:none;pointer-events:none}
+#map.zoomed .aclbl{display:block}
+#map .aclbl text{font-size:4.2px;text-anchor:middle;fill:#1a1a1a;paint-order:stroke;stroke:rgba(255,255,255,.75);stroke-width:.8px}
+.zoombtn{position:absolute;top:8px;right:8px;width:36px;height:36px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:22px;line-height:1;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.15);z-index:2}
+.zoombtn:hover{background:#f2f2f2}
+@media (max-width:640px){#map.zoomed svg{width:400%} #map.zoomed{max-height:70vh}}

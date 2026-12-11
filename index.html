@@ -13,7 +13,8 @@
   <datalist id="aclist"></datalist>
  </div>
  <div class="grid-main">
-  <div class="card mapcard"><div id="map"></div><div class="legend" id="legend"></div>
+  <div class="card mapcard"><div class="mapbox"><div id="map"></div>
+   <button type="button" id="zoombtn" class="zoombtn" aria-pressed="false"></button></div><div class="legend" id="legend"></div>
    <div class="note" data-i18n="map_note"></div></div>
   <div class="card" id="side"><h3 data-i18n="select_ac"></h3>
    <p class="muted" data-i18n="select_help"></p>
@@ -73,6 +74,46 @@ for(const [n,d] of Object.entries(M.paths)) svg += `<path d="${d}" data-ac="${n}
 document.getElementById('map').innerHTML = svg + '</svg>';
 const paths = [...document.querySelectorAll('#map path')];
 
+// two fixed zoom levels: the whole state, or 2.5x with scrolling / dragging to pan
+const mapEl = document.getElementById('map'), zbtn = document.getElementById('zoombtn'), ZF = 2.5;
+const svgEl = mapEl.querySelector('svg');
+{ const NS = 'http://www.w3.org/2000/svg', g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'aclbl');
+  paths.forEach(p => { const b = p.getBBox(), tx = document.createElementNS(NS, 'text');
+    tx.setAttribute('x', (b.x + b.width / 2).toFixed(1)); tx.setAttribute('y', (b.y + b.height / 2 + 1.6).toFixed(1));
+    tx.textContent = D(p.dataset.ac); g.appendChild(tx); });
+  svgEl.appendChild(g); }
+let zoomed = false;
+function setZoom(z){
+  const cur = zoomed; zoomed = z;
+  const fx = (mapEl.scrollLeft + mapEl.clientWidth / 2) / mapEl.scrollWidth, fy = (mapEl.scrollTop + mapEl.clientHeight / 2) / mapEl.scrollHeight;
+  mapEl.classList.toggle('zoomed', z);
+  zbtn.textContent = z ? '−' : '+';
+  zbtn.title = z ? (LANG === 'bn' ? 'পুরো মানচিত্র' : 'Show whole map') : (LANG === 'bn' ? 'মানচিত্র বড় করুন' : 'Zoom in');
+  zbtn.setAttribute('aria-pressed', z);
+  if (!z) return;
+  const sel = document.querySelector('#map path.sel');
+  if (sel) centreOn(sel);
+  else if (cur) { mapEl.scrollLeft = fx * mapEl.scrollWidth - mapEl.clientWidth / 2; mapEl.scrollTop = fy * mapEl.scrollHeight - mapEl.clientHeight / 2; }
+  else { mapEl.scrollLeft = (mapEl.scrollWidth - mapEl.clientWidth) / 2; mapEl.scrollTop = 0; }
+}
+function centreOn(p){
+  const b = p.getBBox(), k = svgEl.clientWidth / M.w;
+  mapEl.scrollLeft = (b.x + b.width / 2) * k - mapEl.clientWidth / 2;
+  mapEl.scrollTop = (b.y + b.height / 2) * k - mapEl.clientHeight / 2;
+}
+zbtn.onclick = () => setZoom(!zoomed);
+setZoom(false);
+// drag to pan (mouse); a drag does not count as a click on an AC
+let drag = null, dragged = false;
+mapEl.addEventListener('mousedown', e => { if (!zoomed || e.button) return; drag = [e.clientX, e.clientY, mapEl.scrollLeft, mapEl.scrollTop]; dragged = false; });
+addEventListener('mousemove', e => { if (!drag) return; const dx = e.clientX - drag[0], dy = e.clientY - drag[1];
+  if (Math.abs(dx) + Math.abs(dy) > 4) { dragged = true; mapEl.classList.add('dragging'); }
+  mapEl.scrollLeft = drag[2] - dx; mapEl.scrollTop = drag[3] - dy; });
+addEventListener('mouseup', () => { drag = null; mapEl.classList.remove('dragging'); });
+// no continuous zoom: block pinch / ctrl+wheel zoom over the map
+mapEl.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, {passive: false});
+['gesturestart', 'gesturechange'].forEach(ev => mapEl.addEventListener(ev, e => e.preventDefault()));
+
 function paint(){
   const mode = modeSel.value, dist = distSel.value;
   const leg = document.getElementById('legend');
@@ -113,12 +154,14 @@ paths.forEach(p=>{
     p.addEventListener('mouseleave', ()=>tip.style.display='none');
     p.addEventListener('dblclick', ()=>window.open('ac.html?ac='+p.dataset.ac, '_blank'));
   }
-  p.addEventListener('click', ()=>select(p.dataset.ac, true));
+  p.addEventListener('click', ()=>{ if (dragged) { dragged = false; return; } select(p.dataset.ac, true); });
 });
 
 function select(n, scroll){
   history.replaceState(null,'','#ac='+n);
   paths.forEach(p=>p.classList.toggle('sel', p.dataset.ac===String(n)));
+  if (zoomed) { const sp = paths.find(p=>p.dataset.ac===String(n)), r = sp.getBoundingClientRect(), mr = mapEl.getBoundingClientRect();
+    if (r.right < mr.left || r.left > mr.right || r.bottom < mr.top || r.top > mr.bottom) centreOn(sp); }
   const a = ACS[n]; const side = document.getElementById('side');
   if(!a.n){ side.innerHTML = `<h3>${D(n)}. ${esc(acName(a))}</h3><p class="muted">${t('no_roll')}</p>`; return; }
   const ch = charts(a);
