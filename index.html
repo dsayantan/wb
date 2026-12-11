@@ -160,6 +160,7 @@ paths.forEach(p=>{
 function select(n, scroll){
   history.replaceState(null,'','#ac='+n);
   paths.forEach(p=>p.classList.toggle('sel', p.dataset.ac===String(n)));
+  if (typeof patBtn === 'function' && document.getElementById('patbtn')) patBtn(n);
   if (zoomed) { const sp = paths.find(p=>p.dataset.ac===String(n)), r = sp.getBoundingClientRect(), mr = mapEl.getBoundingClientRect();
     if (r.right < mr.left || r.left > mr.right || r.bottom < mr.top || r.top > mr.bottom) centreOn(sp); }
   const a = ACS[n]; const side = document.getElementById('side');
@@ -167,7 +168,6 @@ function select(n, scroll){
   const ch = charts(a);
   side.innerHTML = `<h3>${D(n)}. ${esc(acName(a))} ${LANG==='bn'?`<span class="muted">${esc(a.name)}</span>`:`<span class="muted">${esc(a.name_bn||'')}</span>`}</h3>
    <div class="muted small">${esc(distName(a))} ${t('district_sfx')} · ${num(a.n)} ${t('voters')}</div>
-   <p style="margin:10px 0 6px"><a class="btn" href="ac.html?ac=${n}" target="_blank">${t('open_booth')}</a></p>
    <div class="elec">${elecLine(a,'2026')}${elecLine(a,'2024')}${elecLine(a,'2021')}</div>
    <h3 style="margin-top:12px">${t('religion')}</h3>${ch.religion}
    <h3 style="margin-top:12px">${t('caste_all')}</h3>${ch.caste}
@@ -189,7 +189,13 @@ document.getElementById('find').addEventListener('change', e=>{
   document.getElementById('statebox').innerHTML = `<div class="muted small" style="margin:10px 0">${t('wb_total')}: ${num(tt.n)} ${t('voters')}</div>
    <h3>${t('religion')}</h3>${ch.religion}<h3 style="margin-top:12px">${t('caste')}</h3>${ch.caste}`;
 })();
-document.getElementById('patterns').innerHTML = patternsHTML(S.patterns);
+document.getElementById('patterns').innerHTML = patternsHTML(S.patterns) + '<div id="patbtn"></div>';
+function patBtn(n){
+  const a = ACS[n], el = document.getElementById('patbtn');
+  if (!el) return;
+  el.innerHTML = (a && a.n) ? `<p style="margin-top:14px"><a class="btn" href="ac.html?ac=${n}" target="_blank">${D(n)}. ${esc(acName(a))} — ${t('open_booth')}</a></p>` : '';
+}
+{ const sel = document.querySelector('#map path.sel'); if (sel) patBtn(sel.dataset.ac); }
 paint();
 { const m = location.hash.match(/ac=(\d+)/); if(m && ACS[m[1]]) select(m[1], false); }
 </script>
