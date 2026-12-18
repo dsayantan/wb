@@ -9,10 +9,10 @@ function D(s){ return LANG === 'bn' ? String(s).replace(/[0-9]/g, d => BN_DIG[d]
 
 const T = {
  en: {
-  site_title: 'West Bengal · SIR Final Roll 2026', site_sub: 'Booth-wise demography and voting of 294 assembly constituencies',
+  site_title: 'Paschim Banga · SIR Final Roll 2026', site_sub: 'Booth-wise demography and voting of 294 assembly constituencies',
   shade_by: 'Shade map by', district: 'District', all_districts: 'All districts', find_ac: 'Find AC', find_ph: 'name or number',
   select_ac: 'Select a constituency', select_help: 'Tap or click a constituency on the map to see its religion and caste breakdown here. Double-click (or use the button) to open the booth-level page.',
-  wb_total: 'West Bengal total', voters: 'voters', voters_cap: 'Voters', booths: 'booths', district_sfx: 'district',
+  wb_total: 'Paschim Banga total', voters: 'voters', voters_cap: 'Voters', booths: 'booths', district_sfx: 'district',
   religion: 'Religion (inferred)', caste: 'Caste group (inferred)', caste_all: 'Caste group (inferred, % of all voters)',
   gender: 'Gender', age: 'Age bracket', mt: 'Mother tongue (inferred)', top20: 'Top 20 surnames in the constituency',
   muslim: 'Muslim', hindu_oth: 'Hindu & others', male: 'Male', female: 'Female', third: 'Third gender',

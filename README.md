@@ -1,4 +1,4 @@
-# পশ্চিমবঙ্গ · এসআইআর চূড়ান্ত ভোটার তালিকা ২০২৬ / West Bengal · SIR Final Roll 2026
+# পশ্চিমবঙ্গ · এসআইআর চূড়ান্ত ভোটার তালিকা ২০২৬ / Paschim Banga · SIR Final Roll 2026
 
 বিধানসভা কেন্দ্রভিত্তিক বুথের জনবিন্যাস ও ভোট — Booth-wise demography and voting for all 294 assembly constituencies.
 
